@@ -1,0 +1,25 @@
+# Session state (local to each working copy)
+hooks/session_state.json
+
+# Claude Code local settings
+.claude/*.local.md
+.claude/*.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Dependencies (project-specific)
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.local
+
+# Build outputs
+dist/
+build/
