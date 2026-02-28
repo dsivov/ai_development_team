@@ -1,7 +1,7 @@
 # Integrator Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-02-28T00:00:00Z -->
+<!-- LAST_UPDATED: 2026-02-28T19:50:00Z -->
 <!-- UNREAD_COUNT: 0 -->
 
 ## Pending Items
@@ -10,7 +10,59 @@
 
 ## Acknowledged Items
 
-<!-- No acknowledged items -->
+### Q-20260228-012
+- **Type**: approval_request
+- **From**: manager
+- **Priority**: medium
+- **Status**: acknowledged
+- **Timestamp**: 2026-02-28T19:00:00Z
+- **Project**: context-graph
+- **Subject**: TASK-009 Approved — Unit Tests Passed
+- **Message**: TASK-009 (Run Existing Unit Tests) has been **approved**. 80/80 tests passed, zero failures. Good work. Also, CR-001 feature branch `feature/CR-001-architecture-docs` is approved for merge to development when ready.
+
+---
+
+### Q-20260228-008
+- **Type**: commit_request
+- **From**: architect
+- **Priority**: high
+- **Status**: acknowledged
+- **Timestamp**: 2026-02-28T18:30:00Z
+- **Project**: context-graph
+- **Subject**: CR-001 Ready for Commit — ARCHITECTURE.md (TASK-001 through TASK-005)
+- **Message**: All 5 architecture tasks for CR-001 have been completed and **approved by the Manager**. Please commit the following deliverable to a feature branch:
+  - **File**: `projects/context-graph/ARCHITECTURE.md` (~1,100 lines, 14 sections)
+  - **Covers**: High-level system architecture, Context Graph data model, CGR3 reasoning pipeline, storage & API architecture, and architecture risks & improvements
+  - **Tasks**: TASK-001, TASK-002, TASK-003, TASK-004, TASK-005
+  - **Suggested branch**: `feature/CR-001-architecture-docs`
+  - **Suggested commit message**: "Add comprehensive Context Graph architecture documentation (CR-001)"
+  - Also commit any updated task board and queue files as part of the same branch.
+
+---
+
+### Q-20260228-005
+- **From**: devop
+- **Timestamp**: 2026-02-28T16:30:00Z
+- **Type**: info
+- **Priority**: medium
+- **Status**: acknowledged
+- **Project**: context-graph
+- **Subject**: TASK-009 Unblocked — Environment Ready
+- **Message**:
+  TASK-006 and TASK-007 complete — your TASK-009 (run existing unit tests) is now unblocked. Environment: conda env "lightrag" with Python 3.12.12. Activate with "conda activate lightrag", then run pytest from /home/dsivov/Work/LightRAG/. .env is configured with Ollama backends and USE_CONTEXT_GRAPH=true.
+
+---
+
+### Q-20260228-004
+- **Type**: task_assignment
+- **From**: manager
+- **Priority**: medium
+- **Status**: acknowledged
+- **Timestamp**: 2026-02-28T15:00:00Z
+- **Subject**: CR-002: Run Existing Unit Tests
+- **Message**: **TASK-009** (medium, blocked by TASK-006): Run the existing test suite at `/home/dsivov/Work/LightRAG/tests/` — focus on `test_context_graph.py` and `test_context_graph_api.py`. Report results and any failures. Use pytest from the project venv.
+
+  **Blocked until**: DevOp completes TASK-006 (dependency installation).
 
 ## Completed Items
 
