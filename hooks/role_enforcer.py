@@ -171,11 +171,13 @@ def check_file_access(role, file_path):
 
 
 def check_session_lock(tool_input, session):
-    """Block re-initialization of an already-initialized session.
+    """Block mid-session role changes while allowing new session initialization.
 
     Once a session is initialized with a role, the role is permanently
-    locked for the entire session.  Writing a different role to
-    session_state.json is rejected.
+    locked for the rest of that session.  Writing a different role to
+    session_state.json is rejected — UNLESS the write is a reset
+    (initialized=false), which signals the start of a new session via
+    /init-session.
     """
     if not session or not session.get("initialized"):
         return True, ""
@@ -198,6 +200,10 @@ def check_session_lock(tool_input, session):
         if text_to_check:
             try:
                 new_state = json.loads(text_to_check)
+                # Allow resets (initialized=false) — this is /init-session
+                # clearing stale state from a previous session
+                if not new_state.get("initialized", True):
+                    return True, ""
                 new_role = new_state.get("role", "")
                 if new_role and new_role != session.get("role"):
                     return False, (
@@ -245,6 +251,9 @@ def check_project_switch(tool_input, session):
         if text_to_check:
             try:
                 new_state = json.loads(text_to_check)
+                # Allow resets (initialized=false) — new session init
+                if not new_state.get("initialized", True):
+                    return True, ""
                 new_project = new_state.get("project", "")
                 if new_project and new_project != session.get("project"):
                     if session.get("role") != "owner":

@@ -21,10 +21,11 @@ $ARGUMENTS
 
 ## Steps
 
-1. **Check Session Lock**: Read `hooks/session_state.json`. If the file exists and `initialized` is `true`:
-   - **BLOCK the re-initialization completely.**
-   - Display: "SESSION LOCKED: This session is already initialized as '<current role>'. You cannot change roles within a session. Please start a new Claude Code session to use a different role."
-   - **Do NOT proceed to any further steps. Stop here.**
+1. **Check Session State**: Read `hooks/session_state.json`. If the file exists and `initialized` is `true`:
+   - Display: "Previous session detected as '<current role>' on project '<project>'. Initializing new session..."
+   - **Reset the file** by writing: `{"role": "", "project": "", "session_start": "", "initialized": false}`
+   - This clears stale state from a previous Claude Code session.
+   - **Then proceed to step 2** — this is a new session, not a mid-session role change.
 
 2. **Parse Arguments**: Extract role and project name from $ARGUMENTS.
    - If arguments are missing or invalid, ask the user to provide them.
