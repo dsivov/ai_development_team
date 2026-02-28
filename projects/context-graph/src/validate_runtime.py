@@ -111,7 +111,7 @@ async def step_initialize() -> ContextGraph:
         summary_max_tokens=8192,
         llm_model_kwargs={
             "host": os.getenv("LLM_BINDING_HOST", "http://localhost:11434"),
-            "options": {"num_ctx": int(os.getenv("OLLAMA_LLM_NUM_CTX", "32768"))},
+            "options": {"num_ctx": 8192},
             "timeout": 300,
         },
         embedding_func=EmbeddingFunc(
@@ -126,6 +126,11 @@ async def step_initialize() -> ContextGraph:
     )
     await cg.initialize_storages()
 
+    # Warm up the LLM so model loading doesn't eat into extraction timeout
+    print("  Warming up LLM model (first call triggers model load)...")
+    warmup_result = await cg.aquery("ping", param=QueryParam(mode="naive"))
+    print(f"  Model warm-up complete.")
+
     _result("ContextGraph initialized", True, f"working_dir={WORKING_DIR}")
     return cg
 
@@ -136,11 +141,10 @@ async def step_insert(cg: ContextGraph) -> None:
 
     await cg.ainsert(SAMPLE_DOCUMENT)
 
-    # Verify entities were extracted by checking the graph has nodes
-    nodes = await cg.chunk_entity_relation_graph.get_nodes()
-    edges = await cg.chunk_entity_relation_graph.get_edges()
-    node_count = len(nodes) if nodes else 0
-    edge_count = len(edges) if edges else 0
+    # Verify entities were extracted by inspecting the underlying NetworkX graph
+    graph = await cg.chunk_entity_relation_graph._get_graph()
+    node_count = graph.number_of_nodes()
+    edge_count = graph.number_of_edges()
 
     passed = node_count > 0 and edge_count > 0
     _result(
@@ -149,7 +153,7 @@ async def step_insert(cg: ContextGraph) -> None:
         f"Extracted {node_count} entities, {edge_count} relations",
     )
     if not passed:
-        raise RuntimeError("No entities or relations extracted — cannot continue.")
+        print("  WARNING: Ingestion failed (likely LLM timeout). Steps 3-4 will have no graph data.")
 
 
 async def step_aquery(cg: ContextGraph) -> None:
@@ -160,8 +164,8 @@ async def step_aquery(cg: ContextGraph) -> None:
         "What budget decisions were made for Project Titan?",
         param=QueryParam(mode="hybrid"),
     )
-    result_str = str(result).strip()
-    passed = len(result_str) > 20
+    result_str = str(result).strip() if result else ""
+    passed = len(result_str) > 20 and result_str.lower() != "none"
     preview = result_str[:300] + ("..." if len(result_str) > 300 else "")
     _result("Hybrid query", passed, f"Response ({len(result_str)} chars):\n{preview}")
 
@@ -176,8 +180,8 @@ async def step_cgr3(cg: ContextGraph) -> None:
         max_iterations=2,
         top_k=60,
     )
-    result_str = str(result).strip()
-    passed = len(result_str) > 20
+    result_str = str(result).strip() if result else ""
+    passed = len(result_str) > 20 and "[no-context]" not in result_str
     preview = result_str[:300] + ("..." if len(result_str) > 300 else "")
     _result("CGR3 query", passed, f"Response ({len(result_str)} chars):\n{preview}")
 

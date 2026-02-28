@@ -1,9 +1,24 @@
 # Change Requests — Context Graph
 
-<!-- LAST_UPDATED: 2026-02-28T15:00:00Z -->
-<!-- NEXT_ID: CR-003 -->
+<!-- LAST_UPDATED: 2026-02-28T19:00:00Z -->
+<!-- NEXT_ID: CR-004 -->
 
 ## Open
+
+### CR-003: Context Graph Integration with Luna
+- **Status**: open
+- **Priority**: high
+- **Project**: context-graph
+- **Scope**: large
+- **Created**: 2026-02-28T19:00:00Z
+- **Created By**: manager
+- **Description**: Integrate the Context Graph system (LightRAG at `/home/dsivov/Work/LightRAG/`) with the Luna project (`/home/dsivov/Work/luna`). The Architect must first analyze the Luna codebase to understand its architecture, technology stack, data flows, and identify integration points. Then design the integration architecture — how Context Graph's knowledge graph, contextual quadruples, CGR3 reasoning, and decision tracking capabilities can enhance Luna's functionality.
+- **Requirements**:
+  - Analyze the Luna project codebase (`/home/dsivov/Work/luna`) — architecture, tech stack, key modules, data flows
+  - Identify integration points between Luna and Context Graph
+  - Design the integration architecture (data flow, API contracts, shared storage, authentication)
+  - Define integration tasks for Developer implementation
+  - Document risks and dependencies
 
 ### CR-002: Runtime Environment Setup & Validation
 - **Status**: open

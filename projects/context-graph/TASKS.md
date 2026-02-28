@@ -1,11 +1,21 @@
 # Task Board — Context Graph
 
-<!-- LAST_UPDATED: 2026-02-28T18:12:00Z -->
-<!-- NEXT_ID: TASK-010 -->
+<!-- LAST_UPDATED: 2026-02-28T19:50:00Z -->
+<!-- NEXT_ID: TASK-027 -->
 
 ## Pending
 
-<!-- No pending tasks -->
+### TASK-011: Luna Environment Setup
+- **CR**: CR-003
+- **Assigned To**: devop
+- **Priority**: medium
+- **Depends On**: TASK-010
+- **Created**: 2026-02-28T19:00:00Z
+- **Description**: Set up the Luna project development environment at `/home/dsivov/Work/luna` so it can be tested alongside Context Graph. Install dependencies, configure environment, and verify the project runs locally. Specific setup steps to be determined after Architect analysis (TASK-010).
+- **Acceptance Criteria**:
+  - Luna dependencies installed and project runs locally
+  - Environment compatible with Context Graph's conda env "lightrag"
+  - Both projects can be developed/tested side by side
 
 ## In Progress
 
@@ -27,23 +37,7 @@
 
 ## In Review
 
-### TASK-009: Run Existing Unit Tests
-- **CR**: CR-002
-- **Assigned To**: integrator
-- **Priority**: medium
-- **Depends On**: TASK-006
-- **Created**: 2026-02-28T15:00:00Z
-- **Updated**: 2026-02-28T18:12:00Z
-- **Description**: Run the existing test suite at `/home/dsivov/Work/LightRAG/tests/` — specifically `test_context_graph.py` and `test_context_graph_api.py` which cover the ContextGraph data model, extraction, and API routes. Report results and any failures. Use `pytest` from the project venv.
-- **Acceptance Criteria**:
-  - `test_context_graph.py` results reported — 44/44 passed
-  - `test_context_graph_api.py` results reported — 36/36 passed
-  - Any failures documented with root cause — No failures
-  - Compatible with Python 3.14.3 — Ran on 3.12.12 (3.14.3 incompatible per TASK-006)
-- **Test Results**:
-  - Total: 80 passed, 0 failed
-  - Warnings: 193 (Pydantic V2 deprecation + FastAPI `example` deprecation — non-blocking)
-  - Note: pytest/pytest-asyncio installed as test prerequisites
+<!-- No tasks in review -->
 
 ## Testing
 
@@ -86,6 +80,24 @@
 - **Approved**: 2026-02-28T18:00:00Z
 - **Approved By**: manager
 - **Notes**: Sections 12-13 cover backend matrix (11 backends), factory pattern, 13 storage instances, multi-tenant isolation, API route groups (30+ endpoints), JWT auth, and full config reference.
+
+### TASK-009: Run Existing Unit Tests
+- **CR**: CR-002
+- **Assigned To**: integrator
+- **Priority**: medium
+- **Created**: 2026-02-28T15:00:00Z
+- **Approved**: 2026-02-28T19:00:00Z
+- **Approved By**: manager
+- **Notes**: 80/80 tests passed (44 context graph + 36 API). Zero failures. 193 non-blocking deprecation warnings. Ran on Python 3.12.12 (3.14.3 incompatible per TASK-006).
+
+### TASK-010: Analyze Luna Project & Design Integration Architecture
+- **CR**: CR-003
+- **Assigned To**: architect
+- **Priority**: high
+- **Created**: 2026-02-28T19:00:00Z
+- **Approved**: 2026-02-28T19:50:00Z
+- **Approved By**: manager
+- **Notes**: Integration design document (`docs/design_luna_integration.md`, ~765 lines, 11 sections). Luna analyzed: multi-tenant FastAPI platform, async MySQL, ARQ workers, Anthropic Claude primary LLM. 5 integration points designed (conversation ingestion, KG-augmented AI, decision tracking, CGR3 for Insighter, precedent search). 15 implementation tasks defined (TASK-012–TASK-026) across 4 phases (~13 dev-days). Comprehensive risk analysis. Excellent quality.
 
 ### TASK-005: Identify Architecture Risks & Improvement Opportunities
 - **CR**: CR-001
