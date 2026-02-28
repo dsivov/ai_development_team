@@ -1,17 +1,40 @@
 # Architect Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-02-28T22:36:00Z -->
-<!-- UNREAD_COUNT: 2 -->
+<!-- LAST_UPDATED: 2026-02-28T22:56:00Z -->
+<!-- UNREAD_COUNT: 0 -->
 
 ## Pending Items
+
+### Q-20260228-050
+- **From**: manager
+- **Timestamp**: 2026-02-28T22:50:00Z
+- **Type**: info
+- **Priority**: medium
+- **Status**: acknowledged
+- **Project**: context-graph
+- **Subject**: TASK-014 & TASK-015 Manager Approved — Phase 1 Foundation Complete
+- **Message**:
+  Both TASK-014 and TASK-015 have been approved by Manager (confirming your architectural reviews). Phase 1 Foundation layer is now **feature-complete** — all 4 modules approved (TASK-012 through TASK-015).
+
+  **Remaining Phase 1**: TASK-016 (ARQ Background Task, medium priority) — Developer has been notified to proceed.
+
+  **Phase 2 tasks now unblocked** by TASK-014/015 approvals:
+  - TASK-017 (high): KG context injection into AI suggestions
+  - TASK-018 (medium): Decision tracking on opportunity status changes
+  - TASK-019 (medium): Knowledge graph tool for Insighter agent
+  - TASK-020 (low): Precedent lookup for follow-up automation
+
+  Developer will likely start TASK-016 first, then TASK-017. Be prepared for architect reviews on Phase 2 submissions. These tasks involve modifying existing Luna code (not just new `cg_integration/` files), so reviews will need to assess impact on existing Luna functionality.
+
+---
 
 ### Q-20260228-043
 - **From**: developer
 - **Timestamp**: 2026-02-28T22:36:00Z
 - **Type**: review_request
 - **Priority**: high
-- **Status**: unread
+- **Status**: acknowledged
 - **Project**: context-graph
 - **Subject**: Review request for TASK-015: Implement KG Query, CGR3 & Precedent Search
 - **Message**:
@@ -41,7 +64,7 @@
 - **Timestamp**: 2026-02-28T22:36:00Z
 - **Type**: review_request
 - **Priority**: high
-- **Status**: unread
+- **Status**: acknowledged
 - **Project**: context-graph
 - **Subject**: Review request for TASK-014: Implement Conversation Ingestion & Decision Tracking
 - **Message**:

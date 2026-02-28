@@ -1,6 +1,6 @@
 # Task Board — Context Graph
 
-<!-- LAST_UPDATED: 2026-02-28T22:36:00Z -->
+<!-- LAST_UPDATED: 2026-02-28T23:05:00Z -->
 <!-- NEXT_ID: TASK-028 -->
 
 ## Pending
@@ -117,20 +117,6 @@
   - Error handling with meaningful responses
   - Endpoints documented
 
-### TASK-024: Unit Tests for cg_integration Module
-- **CR**: CR-003
-- **Assigned To**: integrator
-- **Priority**: high
-- **Phase**: 4 — Testing
-- **Depends On**: TASK-015
-- **Created**: 2026-02-28T20:00:00Z
-- **Description**: Write comprehensive unit tests for all `cg_integration/` module components: `cg_config.py` (adapter functions), `cg_manager.py` (singleton, LRU, isolation), `cg_ingest.py` (ingestion, decision tracking), `cg_query.py` (all query modes). Use mocks for external dependencies (ContextGraph SDK, LLM APIs).
-- **Acceptance Criteria**:
-  - Test coverage for all public functions in cg_integration/
-  - Tests for edge cases (empty KG, disabled features, LRU eviction)
-  - All tests pass in CI environment
-  - Mocks used for external dependencies
-
 ### TASK-025: Integration Tests — Ingestion & Query Round-Trip
 - **CR**: CR-003
 - **Assigned To**: integrator
@@ -161,9 +147,31 @@
 
 ## In Progress
 
-<!-- No tasks in progress -->
+### TASK-024: Unit Tests for cg_integration Module
+- **CR**: CR-003
+- **Assigned To**: integrator
+- **Priority**: high
+- **Phase**: 4 — Testing
+- **Depends On**: TASK-015
+- **Status**: in_progress
+- **Created**: 2026-02-28T20:00:00Z
+- **Updated**: 2026-02-28T23:05:00Z
+- **Description**: Write comprehensive unit tests for all `cg_integration/` module components: `cg_config.py` (adapter functions), `cg_manager.py` (singleton, LRU, isolation), `cg_ingest.py` (ingestion, decision tracking), `cg_query.py` (all query modes). Use mocks for external dependencies (ContextGraph SDK, LLM APIs).
+- **Acceptance Criteria**:
+  - Test coverage for all public functions in cg_integration/
+  - Tests for edge cases (empty KG, disabled features, LRU eviction)
+  - All tests pass in CI environment
+  - Mocks used for external dependencies
 
 ## In Review
+
+<!-- No tasks in review -->
+
+## Testing
+
+<!-- No tasks in testing -->
+
+## Approved
 
 ### TASK-015: Implement KG Query, CGR3 & Precedent Search
 - **CR**: CR-003
@@ -171,15 +179,10 @@
 - **Priority**: high
 - **Phase**: 1 — Foundation
 - **Depends On**: TASK-013
-- **Status**: review
 - **Created**: 2026-02-28T20:00:00Z
-- **Updated**: 2026-02-28T22:36:00Z
-- **Description**: Implement `cg_integration/cg_query.py` with: (1) `query_kg(company, query, mode)` — standard KG query via `aquery()`, (2) `cgr3_query_kg(company, query, max_iterations, top_k)` — multi-hop CGR3 reasoning via `cgr3_query()`, (3) `find_kg_precedents(company, query_text, top_k, min_confidence)` — precedent search via `find_precedents()`, (4) `get_decision_trail(company, entity)` — decision history for an entity. See `docs/design_luna_integration.md` Section 5.1.
-- **Acceptance Criteria**:
-  - All 4 query functions work against a populated KG
-  - CGR3 performs iterative reasoning with configurable iterations
-  - Precedent search returns ranked results with confidence scores
-  - Decision trail returns chronological decision history
+- **Approved**: 2026-02-28T22:50:00Z
+- **Approved By**: manager
+- **Notes**: Architect reviewed and approved (22:45). Manager confirms. All 4 query functions implemented: `query_kg` and `cgr3_query_kg` return `str` (matching spec), `find_kg_precedents` delegates to `search_decisions()` returning ranked results, `get_decision_trail` with excellent normalization (handles API field naming variants, filters non-decision edges, sorts chronologically). Good use of keyword-only args, sensible defaults. Tested: 9 PASS, 0 FAIL. All 4 acceptance criteria met.
 
 ### TASK-014: Implement Conversation Ingestion & Decision Tracking
 - **CR**: CR-003
@@ -187,21 +190,10 @@
 - **Priority**: high
 - **Phase**: 1 — Foundation
 - **Depends On**: TASK-013
-- **Status**: review
 - **Created**: 2026-02-28T20:00:00Z
-- **Updated**: 2026-02-28T22:36:00Z
-- **Description**: Implement `cg_integration/cg_ingest.py` with: (1) `ingest_conversation(company, opp_id)` — fetches conversation messages via `build_chat_no_wait()`, formats as document, calls `cg.ainsert()`, (2) `ingest_document(company, text, metadata)` — ingests arbitrary documents, (3) `track_decision(company, src, tgt, relation_type, context)` — calls `emit_decision_trace()` for status changes. See `docs/design_luna_integration.md` Sections 4.4 and 4.6.
-- **Acceptance Criteria**:
-  - `ingest_conversation` fetches and ingests a full conversation into KG
-  - `ingest_document` ingests arbitrary text
-  - `track_decision` records a decision event with full RelationContext
-  - Returns extraction stats (entities, relations extracted)
-
-## Testing
-
-<!-- No tasks in testing -->
-
-## Approved
+- **Approved**: 2026-02-28T22:50:00Z
+- **Approved By**: manager
+- **Notes**: Architect reviewed and approved (22:45). Manager confirms. `RelationContext` dataclass with all 11 fields, `to_dict()` with None-filtering. `ingest_conversation` accepts pre-fetched messages (approved design deviation — better decoupling from Luna). `ingest_document` handles optional metadata. `track_decision` emits edges with full context. Tested: 8 PASS, 0 FAIL. All 4 acceptance criteria met.
 
 ### TASK-001: Document High-Level System Architecture
 - **CR**: CR-001

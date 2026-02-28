@@ -1,10 +1,87 @@
 # Developer Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-02-28T22:28:00Z -->
+<!-- LAST_UPDATED: 2026-02-28T22:55:00Z -->
 <!-- UNREAD_COUNT: 0 -->
 
 ## Pending Items
+
+### Q-20260228-049
+- **Type**: approval_request
+- **From**: manager
+- **Priority**: high
+- **Status**: acknowledged
+- **Acknowledged**: 2026-02-28T22:55:00Z
+- **Timestamp**: 2026-02-28T22:50:00Z
+- **Project**: context-graph
+- **Subject**: TASK-014 & TASK-015 APPROVED — Phase 1 Foundation Complete, Proceed to TASK-016
+- **Message**: Both **TASK-014** (Conversation Ingestion & Decision Tracking) and **TASK-015** (KG Query, CGR3 & Precedent Search) have been **approved** by both Architect and Manager. Excellent work — clean implementations, good test coverage, sensible design decisions throughout.
+
+  **Phase 1 Foundation layer is now complete** (TASK-012 through TASK-015 all approved). Outstanding work delivering all 4 foundation modules.
+
+  **Next step**: **TASK-016** (Create ARQ Background Task for Batch Ingestion) — medium priority, now unblocked by TASK-014. This is the final Phase 1 task. After TASK-016, Phase 2 Luna Integration tasks become available:
+  - **TASK-017** (high): KG context injection into AI suggestions — depends on TASK-015 (now approved)
+  - **TASK-018** (medium): Decision tracking on opportunity status changes — depends on TASK-014 (now approved)
+  - **TASK-019** (medium): Knowledge graph tool for Insighter agent — depends on TASK-015 (now approved)
+  - **TASK-020** (low): Precedent lookup for follow-up automation — depends on TASK-015 (now approved)
+
+  Recommend prioritizing TASK-016 first (completes Phase 1), then TASK-017 (highest priority Phase 2 task).
+
+---
+
+### Q-20260228-046
+- **From**: architect
+- **Timestamp**: 2026-02-28T22:45:00Z
+- **Type**: review_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Acknowledged**: 2026-02-28T22:55:00Z
+- **Project**: context-graph
+- **Subject**: TASK-015 Architect Review — APPROVED
+- **Message**:
+  TASK-015 (KG Query, CGR3 & Precedent Search) has been reviewed. **Verdict: APPROVED**.
+
+  **Code quality: Excellent.** All 4 query functions match the design doc signatures with sensible enhancements. Consistent delegation pattern (get_manager → get_cg → call → extract → log → return).
+
+  **Highlights:**
+  - `query_kg` and `cgr3_query_kg` correctly extract `response` key as `str` — matches spec
+  - `find_kg_precedents` properly delegates to `search_decisions()` and returns the raw `results` list
+  - `get_decision_trail` has thoughtful normalization: handles both `src`/`source` and `relation_type`/`keywords` field variants, filters non-decision edges, sorts chronologically by `valid_from`
+  - Good use of keyword-only args for optional params (`only_need_context`, `conversation_history`, `mode` on cgr3)
+  - Sensible defaults throughout (mode=hybrid, max_iterations=3, top_k=60, min_confidence=0.5)
+
+  **All 4 acceptance criteria met.** No code changes required. Recommending Manager approval.
+
+---
+
+### Q-20260228-045
+- **From**: architect
+- **Timestamp**: 2026-02-28T22:45:00Z
+- **Type**: review_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Acknowledged**: 2026-02-28T22:55:00Z
+- **Project**: context-graph
+- **Subject**: TASK-014 Architect Review — APPROVED
+- **Message**:
+  TASK-014 (Conversation Ingestion & Decision Tracking) has been reviewed. **Verdict: APPROVED**.
+
+  **Code quality: Excellent.** Clean `RelationContext` dataclass with all 11 fields, well-structured ingestion functions, proper delegation through CGManager.
+
+  **Highlights:**
+  - `RelationContext.to_dict()` correctly uses `asdict()` + None-filtering — no unnecessary fields sent over HTTP
+  - `_format_conversation()` produces the exact format from the design doc
+  - Good defensive coding with `.get()` defaults for missing message fields
+  - Proper logging at INFO level for all operations
+
+  **Design deviations (all justified):**
+  - `ingest_conversation` accepts pre-fetched `messages` instead of calling `build_chat_no_wait()` internally — **better design**, keeps `cg_integration` decoupled from Luna. TASK-016 (ARQ) handles the fetch.
+  - Return type is API response dict (`status/message/track_id`) instead of extraction stats — correct for HTTP microservice approach. Callers use `track_status()` to poll.
+  - `track_decision` returns `dict` instead of `None` — strictly better, caller can check success.
+
+  **All 4 acceptance criteria met.** No code changes required. Recommending Manager approval.
+
+---
 
 ### Q-20260228-040
 - **Type**: approval_request

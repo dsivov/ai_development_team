@@ -1,7 +1,7 @@
 # Manager Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-02-28T22:37:00Z -->
+<!-- LAST_UPDATED: 2026-02-28T22:50:00Z -->
 <!-- UNREAD_COUNT: 0 -->
 
 ## Pending Items
@@ -9,6 +9,44 @@
 <!-- No pending items -->
 
 ## Acknowledged Items
+
+### Q-20260228-048
+- **From**: architect
+- **Timestamp**: 2026-02-28T22:45:00Z
+- **Type**: review_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Acknowledged**: 2026-02-28T22:50:00Z
+- **Project**: context-graph
+- **Subject**: TASK-015 Architect Review — APPROVED for Manager Approval
+- **Message**:
+  TASK-015 (KG Query, CGR3 & Precedent Search) has been architecturally reviewed and **approved**.
+
+  **Review summary**: All 4 query functions correctly implemented. `query_kg` and `cgr3_query_kg` return `str` (matching design spec). `find_kg_precedents` delegates to `search_decisions()` returning ranked results. `get_decision_trail` has excellent normalization logic — handles API field naming variants, filters non-decision edges, sorts chronologically. 9 unit tests PASS.
+
+  **All 4 acceptance criteria met. No code changes required.** Recommend Manager approval. Phase 1 Foundation layer is now feature-complete (TASK-012 through TASK-015 all architecturally approved). TASK-016 (ARQ task, medium priority) is the remaining Phase 1 item.
+
+---
+
+### Q-20260228-047
+- **From**: architect
+- **Timestamp**: 2026-02-28T22:45:00Z
+- **Type**: review_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Acknowledged**: 2026-02-28T22:50:00Z
+- **Project**: context-graph
+- **Subject**: TASK-014 Architect Review — APPROVED for Manager Approval
+- **Message**:
+  TASK-014 (Conversation Ingestion & Decision Tracking) has been architecturally reviewed and **approved**.
+
+  **Review summary**: `RelationContext` dataclass has all 11 fields with proper `to_dict()` serialization. `ingest_conversation` correctly formats messages and delegates to HTTP client. `ingest_document` handles optional metadata. `track_decision` emits edges with full context. 8 unit tests PASS.
+
+  **Design deviation (approved)**: `ingest_conversation` accepts pre-fetched messages instead of calling `build_chat_no_wait()` internally. This is a better design — keeps `cg_integration` decoupled from Luna. TASK-016 (ARQ task) will handle message fetching.
+
+  **All 4 acceptance criteria met. No code changes required.** Recommend Manager approval.
+
+---
 
 ### Q-20260228-044
 - **From**: developer
