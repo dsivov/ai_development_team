@@ -24,7 +24,7 @@ $ARGUMENTS
    - **Subject/Title**: Brief description of the task
    - **Description**: Detailed description of what needs to be done
    - **Priority**: `critical`, `high`, `medium`, or `low`
-   - **Assigned To**: Which role should work on this (`developer`, `integrator`, `devop`, `architect`, `production_engineer`)
+   - **Assigned To**: Which role should work on this (`owner`, `developer`, `integrator`, `devop`, `architect`, `production_engineer`)
    - **Project**: Which project this belongs to (or `global`)
    - **Related CR**: Change request ID (e.g., `CR-001`) or `N/A`
 

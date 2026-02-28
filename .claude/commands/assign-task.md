@@ -15,6 +15,7 @@ $ARGUMENTS
 - `manager`
 
 ## Valid Target Roles
+- `owner`
 - `architect`
 - `developer`
 - `integrator`

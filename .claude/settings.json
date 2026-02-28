@@ -1,4 +1,19 @@
 {
+  "permissions": {
+    "allow": [
+      "Read(//home/dsivov/Work/LightRAG/**)",
+      "Read(//home/dsivov/Work/LightRAG/lightrag/**)",
+      "Read(//home/dsivov/Work/LightRAG/lightrag/kg/**)",
+      "Edit(queue/*.queue.md)",
+      "Write(queue/*.queue.md)",
+      "Edit(hooks/session_state.json)",
+      "Write(hooks/session_state.json)",
+      "Edit(projects/*/TASKS.md)",
+      "Edit(TASKS.md)",
+      "Edit(CHANGEREQUESTS.md)",
+      "Edit(projects/*/CHANGEREQUESTS.md)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {

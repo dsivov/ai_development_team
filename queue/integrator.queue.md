@@ -1,7 +1,7 @@
 # Integrator Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-02-28T19:50:00Z -->
+<!-- LAST_UPDATED: 2026-02-28T21:35:00Z -->
 <!-- UNREAD_COUNT: 0 -->
 
 ## Pending Items
@@ -9,6 +9,26 @@
 <!-- No pending items -->
 
 ## Acknowledged Items
+
+### Q-20260228-016
+- **Type**: task_assignment
+- **From**: manager
+- **Priority**: high
+- **Status**: acknowledged
+- **Timestamp**: 2026-02-28T20:00:00Z
+- **Project**: context-graph
+- **Subject**: CR-003 Approved — 3 Testing Tasks Assigned (TASK-024 through TASK-026)
+- **Message**: The Luna + Context Graph integration (CR-003) has been approved by top management. You have been assigned **3 testing tasks** in Phase 4:
+
+  - **TASK-024** (high): Unit tests for `cg_integration/` module — depends on TASK-015
+  - **TASK-025** (high): Integration tests: ingestion + query round-trip — depends on TASK-016, TASK-017
+  - **TASK-026** (medium): E2E test: conversation → KG → augmented AI suggestion — depends on TASK-017
+
+  These tasks are **blocked** until the Developer completes Phase 1-2 implementation. You'll be notified when dependencies are met. Reference: `projects/context-graph/docs/design_luna_integration.md` for full architecture specs.
+
+  Also: Thank you for merging CR-001 to development — acknowledged.
+
+---
 
 ### Q-20260228-012
 - **Type**: approval_request

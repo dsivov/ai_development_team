@@ -84,7 +84,11 @@ def _header(title: str) -> None:
     print(f"{'=' * width}")
 
 
+_step_results: list[bool] = []
+
+
 def _result(step: str, passed: bool, detail: str = "") -> None:
+    _step_results.append(passed)
     tag = "PASS" if passed else "FAIL"
     print(f"  [{tag}] {step}")
     if detail:
@@ -128,8 +132,8 @@ async def step_initialize() -> ContextGraph:
 
     # Warm up the LLM so model loading doesn't eat into extraction timeout
     print("  Warming up LLM model (first call triggers model load)...")
-    warmup_result = await cg.aquery("ping", param=QueryParam(mode="naive"))
-    print(f"  Model warm-up complete.")
+    await cg.aquery("ping", param=QueryParam(mode="naive"))
+    print("  Model warm-up complete.")
 
     _result("ContextGraph initialized", True, f"working_dir={WORKING_DIR}")
     return cg
@@ -165,7 +169,7 @@ async def step_aquery(cg: ContextGraph) -> None:
         param=QueryParam(mode="hybrid"),
     )
     result_str = str(result).strip() if result else ""
-    passed = len(result_str) > 20 and result_str.lower() != "none"
+    passed = len(result_str) > 20 and result_str.lower() != "none" and "[no-context]" not in result_str
     preview = result_str[:300] + ("..." if len(result_str) > 300 else "")
     _result("Hybrid query", passed, f"Response ({len(result_str)} chars):\n{preview}")
 
@@ -266,8 +270,7 @@ async def main() -> int:
     ]
 
     cg = None
-    passed_count = 0
-    failed_count = 0
+    _step_results.clear()
 
     for name, step_fn in steps:
         try:
@@ -275,12 +278,9 @@ async def main() -> int:
                 cg = await step_fn()
             else:
                 await step_fn(cg)
-            passed_count += 1
         except Exception:
             _result(name, False, traceback.format_exc())
-            failed_count += 1
             if cg is None:
-                # Can't continue without initialization
                 print("\n  Aborting: ContextGraph initialization failed.")
                 break
 
@@ -292,7 +292,9 @@ async def main() -> int:
             pass
 
     # Summary
-    total = passed_count + failed_count
+    passed_count = sum(1 for r in _step_results if r)
+    failed_count = sum(1 for r in _step_results if not r)
+    total = len(_step_results)
     _header("Validation Summary")
     print(f"  Total steps: {total}")
     print(f"  Passed:      {passed_count}")

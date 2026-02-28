@@ -11,6 +11,7 @@ You are initializing a new AI Development Team session.
 $ARGUMENTS
 
 ## Valid Roles
+- `owner`
 - `manager`
 - `architect`
 - `developer`
@@ -20,12 +21,18 @@ $ARGUMENTS
 
 ## Steps
 
-1. **Parse Arguments**: Extract role and project name from $ARGUMENTS.
+1. **Check Session Lock**: Read `hooks/session_state.json`. If the file exists and `initialized` is `true`:
+   - **BLOCK the re-initialization completely.**
+   - Display: "SESSION LOCKED: This session is already initialized as '<current role>'. You cannot change roles within a session. Please start a new Claude Code session to use a different role."
+   - **Do NOT proceed to any further steps. Stop here.**
+
+2. **Parse Arguments**: Extract role and project name from $ARGUMENTS.
    - If arguments are missing or invalid, ask the user to provide them.
    - Role must be one of the valid roles listed above (case-insensitive).
    - Project must exist in the `projects/` directory, or use `global` for repo-level work.
+   - **Note**: If the team recently switched projects via `/switch-project`, use the new project name here.
 
-2. **Write Session State**: Create/update `hooks/session_state.json` with:
+3. **Write Session State**: Create/update `hooks/session_state.json` with:
    ```json
    {
      "role": "<role>",
@@ -36,10 +43,10 @@ $ARGUMENTS
    ```
    Use the current UTC timestamp.
 
-3. **Load Role Instructions**: Read the role-specific CLAUDE.md file at `roles/<role>/CLAUDE.md`.
+4. **Load Role Instructions**: Read the role-specific CLAUDE.md file at `roles/<role>/CLAUDE.md`.
    Display the key responsibilities and restrictions to the user.
 
-4. **Show Session Status**:
+5. **Show Session Status**:
    a. Read the role's queue file at `queue/<role>.queue.md`:
       - Count unread items (items with `Status: unread` in the Pending Items section)
       - Highlight any `critical` or `high` priority unread items
@@ -49,7 +56,7 @@ $ARGUMENTS
    c. Run `git branch --show-current` to show the current branch
    d. Run `git log --oneline -5` to show recent commits
 
-5. **Display Session Summary** in this format:
+6. **Display Session Summary** in this format:
    ```
    ══════════════════════════════════════
     AI Development Team Session Started
@@ -73,4 +80,6 @@ $ARGUMENTS
    ══════════════════════════════════════
    ```
 
-6. **Internalize role rules**: After displaying the summary, follow the role-specific CLAUDE.md instructions for the rest of the session. Respect all permissions and restrictions defined for this role.
+7. **Internalize role rules**: After displaying the summary, follow the role-specific CLAUDE.md instructions for the rest of the session. Respect all permissions and restrictions defined for this role. **Your role is now permanently locked for this entire session. You MUST NOT change roles or re-initialize under any circumstances.**
+
+8. **Important**: Only the Owner role can switch the team to a different project using `/switch-project`. If you are NOT the Owner and need to work on a different project, ask the Owner via `/send-message owner <request>`. After a project switch, all sessions must re-initialize.

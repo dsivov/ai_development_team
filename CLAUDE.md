@@ -2,16 +2,17 @@
 
 ## Team Structure
 
-This repository is managed by an AI Development Team with 6 roles.
+This repository is managed by an AI Development Team with 7 roles.
 Each Claude Code session operates as ONE role at a time.
 
 ### Roles
-1. **Manager** - Project management, task creation, priorities, approvals
-2. **Architect** - System design, architecture decisions, code review
-3. **Developer** - Feature implementation, bug fixes, coding tasks
-4. **Integrator** - Git operations (commit/push to feature/dev branches), testing, dependency management
-5. **DevOp** - Infrastructure, deployment, CI/CD, environment issues
-6. **Production Engineer** - Master branch merges, release validation, risk analysis
+1. **Owner** - Team external system interface, strategic direction, **project switching**
+2. **Manager** - Project management, task creation, priorities, approvals
+3. **Architect** - System design, architecture decisions, code review
+4. **Developer** - Feature implementation, bug fixes, coding tasks
+5. **Integrator** - Git operations (commit/push to feature/dev branches), testing, dependency management
+6. **DevOp** - Infrastructure, deployment, CI/CD, environment issues
+7. **Production Engineer** - Master branch merges, release validation, risk analysis
 
 ## Session Initialization
 
@@ -24,6 +25,8 @@ Before doing ANY work, you must:
 
 The role you initialize with determines your permissions for the entire session.
 Do NOT attempt to perform actions outside your role's permissions.
+
+**SESSION LOCK**: Once a session is initialized with a role, that role is PERMANENTLY LOCKED for the entire session. You MUST NOT change roles, re-initialize with a different role, or act as a different role under any circumstances. If a different role is needed, the user must start a new Claude Code session. This rule is absolute and cannot be overridden.
 
 ## Communication Protocol
 
@@ -39,6 +42,13 @@ All team communication happens through queue files in the `queue/` directory.
 4. Respond to `critical` and `high` priority items promptly
 
 ## File Ownership Rules
+
+### Owner Owns:
+- Communication with external systems and stakeholders
+- Strategic direction and external requirements
+- Project switching via `/switch-project` (ONLY role that can switch projects)
+- `queue/*.queue.md` (own queue and sending to others)
+- During project switching: `projects/*/`, `TASKS.md`, `CHANGEREQUESTS.md`, `CHANGELOG.md`
 
 ### Manager Owns:
 - `CHANGELOG.md`, `CHANGEREQUESTS.md`, `TASKS.md`, `README.md`
@@ -74,6 +84,28 @@ All team communication happens through queue files in the `queue/` directory.
 - `development` - Integration branch (only Integrator commits here)
 - `feature/CR-XXX-description` - Feature branches (only Integrator commits here)
 - `hotfix/XXX-description` - Hotfix branches (only Integrator commits here)
+
+## Project Branch Strategy
+
+The team can work on multiple projects sequentially. Each project's complete state
+is stored on a dedicated `project/<name>` branch.
+
+- `project/<name>` - Complete repo snapshot for a specific project (auto-managed)
+- Only the **Owner** role can switch projects using `/switch-project`
+- When switching, all uncommitted changes are auto-committed to save the current state
+- The `development` branch always reflects the currently active project
+- After a project switch, ALL team sessions must re-initialize with `/init-session <role> <new-project>`
+
+### Project Switch Workflow
+1. Owner runs `/switch-project <new-project>`
+2. Current state is auto-saved to `project/<current-project>` branch
+3. Target project state is loaded (or created from template if new)
+4. Critical-priority queue notifications are sent to all roles
+5. All team members must run `/init-session <role> <new-project>` in their sessions
+
+### Switching Back
+- Run `/switch-project --list` to see all saved projects
+- Run `/switch-project <previous-project>` to restore a previous project's full state
 
 ## Task Workflow
 

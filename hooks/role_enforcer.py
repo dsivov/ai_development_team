@@ -17,6 +17,20 @@ from pathlib import Path
 
 
 ROLE_PERMISSIONS = {
+    "owner": {
+        "file_patterns_allow": [
+            r"^queue/.*\.queue\.md$",
+            r"^hooks/session_state\.json$",
+            r"^projects/[^/]+/",
+            r"^TASKS\.md$",
+            r"^CHANGEREQUESTS\.md$",
+            r"^CHANGELOG\.md$",
+        ],
+        "blocked_commands": [
+            r"git\s+push",
+            r"git\s+merge",
+        ],
+    },
     "manager": {
         "file_patterns_allow": [
             r"^CHANGELOG\.md$",
@@ -156,6 +170,95 @@ def check_file_access(role, file_path):
     return False, f"Role '{role}' typically does not modify: {rel_path}"
 
 
+def check_session_lock(tool_input, session):
+    """Block re-initialization of an already-initialized session.
+
+    Once a session is initialized with a role, the role is permanently
+    locked for the entire session.  Writing a different role to
+    session_state.json is rejected.
+    """
+    if not session or not session.get("initialized"):
+        return True, ""
+
+    file_path = tool_input.get("file_path", "")
+    content = tool_input.get("content", "")
+    new_string = tool_input.get("new_string", "")
+
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    rel_path = file_path
+    if os.path.isabs(file_path):
+        try:
+            rel_path = os.path.relpath(file_path, repo_root)
+        except ValueError:
+            rel_path = file_path
+
+    if rel_path == os.path.join("hooks", "session_state.json") or rel_path == "hooks/session_state.json":
+        # Check if the write contains a different role
+        text_to_check = content or new_string
+        if text_to_check:
+            try:
+                new_state = json.loads(text_to_check)
+                new_role = new_state.get("role", "")
+                if new_role and new_role != session.get("role"):
+                    return False, (
+                        f"SESSION LOCKED: This session is locked to role '{session['role']}'. "
+                        f"Cannot change to '{new_role}'. "
+                        f"Start a new Claude Code session to use a different role."
+                    )
+            except (json.JSONDecodeError, AttributeError):
+                # If it contains a role string different from current, block it
+                current_role = session.get("role", "")
+                for role in ROLE_PERMISSIONS:
+                    if role != current_role and f'"role": "{role}"' in text_to_check:
+                        return False, (
+                            f"SESSION LOCKED: This session is locked to role '{current_role}'. "
+                            f"Cannot change to '{role}'. "
+                            f"Start a new Claude Code session to use a different role."
+                        )
+
+    return True, ""
+
+
+def check_project_switch(tool_input, session):
+    """Block non-Owner roles from changing the project in session_state.json.
+
+    Only the Owner role is allowed to switch projects.  All other roles
+    must keep the project field unchanged.
+    """
+    if not session or not session.get("initialized"):
+        return True, ""
+
+    file_path = tool_input.get("file_path", "")
+    content = tool_input.get("content", "")
+    new_string = tool_input.get("new_string", "")
+
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    rel_path = file_path
+    if os.path.isabs(file_path):
+        try:
+            rel_path = os.path.relpath(file_path, repo_root)
+        except ValueError:
+            rel_path = file_path
+
+    if rel_path == os.path.join("hooks", "session_state.json") or rel_path == "hooks/session_state.json":
+        text_to_check = content or new_string
+        if text_to_check:
+            try:
+                new_state = json.loads(text_to_check)
+                new_project = new_state.get("project", "")
+                if new_project and new_project != session.get("project"):
+                    if session.get("role") != "owner":
+                        return False, (
+                            f"PROJECT LOCKED: Only the Owner role can switch projects. "
+                            f"Current project is '{session['project']}'. "
+                            f"Ask the Owner to use /switch-project to change projects."
+                        )
+            except (json.JSONDecodeError, AttributeError):
+                pass
+
+    return True, ""
+
+
 def main():
     """Main hook entry point."""
     try:
@@ -199,6 +302,26 @@ def main():
                 sys.exit(0)
 
         elif event_type == "file":
+            # Check session lock (role change) before allowing file writes
+            lock_ok, lock_reason = check_session_lock(tool_input, session)
+            if not lock_ok:
+                result = {
+                    "decision": "block",
+                    "message": lock_reason,
+                }
+                print(json.dumps(result))
+                sys.exit(0)
+
+            # Check project switch permission (only Owner can change project)
+            proj_ok, proj_reason = check_project_switch(tool_input, session)
+            if not proj_ok:
+                result = {
+                    "decision": "block",
+                    "message": proj_reason,
+                }
+                print(json.dumps(result))
+                sys.exit(0)
+
             file_path = tool_input.get("file_path", "")
             allowed, reason = check_file_access(role, file_path)
             if not allowed:

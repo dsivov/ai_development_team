@@ -12,6 +12,7 @@ $ARGUMENTS
 - Session state from `hooks/session_state.json`
 
 ## Valid Target Roles
+- `owner`
 - `manager`
 - `architect`
 - `developer`
