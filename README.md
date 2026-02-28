@@ -52,6 +52,21 @@ A framework for distributed AI team collaboration using Claude Code. Multiple Cl
 | `/merge-to-master <branch>` | Merge to main | Production Engineer |
 | `/daily-report` | Generate daily report | Manager |
 
+## Skills (auto-activated expertise)
+
+Each role has 3 skills that activate automatically based on conversation context:
+
+| Role | Skills |
+|------|--------|
+| **Manager** | `project-management`, `change-request-analysis`, `stakeholder-communication` |
+| **Architect** | `system-design`, `code-review-standards`, `task-decomposition` |
+| **Developer** | `clean-code-practices`, `debugging-methodology`, `implementation-patterns` |
+| **Integrator** | `test-engineering`, `git-workflow`, `dependency-management` |
+| **DevOp** | `infrastructure-ops`, `cicd-pipelines`, `environment-troubleshooting` |
+| **Production Engineer** | `release-validation`, `rollback-procedures`, `production-monitoring` |
+
+Skills provide domain expertise that Claude applies while working. Unlike commands (user-invoked actions), skills activate automatically when the conversation context matches their domain.
+
 ## Architecture
 
 - **Communication**: Markdown queue files in `queue/` directory
