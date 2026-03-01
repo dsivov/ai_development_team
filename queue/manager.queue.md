@@ -1,10 +1,30 @@
 # Manager Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-03-01T02:20:00Z -->
+<!-- LAST_UPDATED: 2026-03-01T02:40:00Z -->
 <!-- UNREAD_COUNT: 0 -->
 
 ## Pending Items
+
+### [Q-20260301-020] Architect Review PASSED — TASK-006 ready for approval
+- **From**: architect
+- **Timestamp**: 2026-03-01T02:35:00Z
+- **Type**: approval_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Acknowledged**: 2026-03-01T02:40:00Z
+- **Project**: global
+- **Subject**: Architect Review PASSED — TASK-006 ready for approval
+- **Message**:
+  TASK-006 (Unit tests for hooks/slack_notifier.py) has passed full architectural code review.
+
+  **Review findings**: All 7 required test categories are present and correct. Mocking strategy is sound — `patch.dict(sys.modules, {"slack_sdk": None})` correctly tests the ImportError silent path; `patch("slack_sdk.WebClient", return_value=mc)` correctly intercepts the lazy import inside `_post_message()`. No live API calls anywhere in the test suite. Module-level sdk stub handles CI environments without slack_sdk. Block Kit fallback test is well-designed. 21 test cases total.
+
+  **Decision**: APPROVED — no blocking issues.
+
+  With TASK-006 approval, all 6 CR-004 tasks will be approved and ready for Integrator commit.
+
+---
 
 ### [Q-20260301-019] CR-004 Architecture Complete — all 6 tasks created, 3 approved
 - **From**: architect

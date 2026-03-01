@@ -1,10 +1,40 @@
 # Architect Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-03-01T02:15:00Z -->
-<!-- UNREAD_COUNT: 0 -->
+<!-- LAST_UPDATED: 2026-03-01T02:30:00Z -->
+<!-- UNREAD_COUNT: 1 -->
 
 ## Pending Items
+
+### [Q-20260301-023] Review request: TASK-006 — Unit tests for hooks/slack_notifier.py
+- **From**: integrator
+- **Timestamp**: 2026-03-01T02:30:00Z
+- **Type**: review_request
+- **Priority**: high
+- **Status**: unread
+- **Project**: global
+- **Subject**: Review request: TASK-006 — Unit tests for hooks/slack_notifier.py
+- **Message**:
+  TASK-006 is complete and submitted for review.
+
+  **Deliverable**: `hooks/tests/test_slack_notifier.py` — 24 unit tests, all passing. Zero live Slack API calls (fully mocked slack_sdk).
+
+  **Test coverage**:
+  - `_get_project()`: valid state, file missing, malformed JSON (3 tests)
+  - `_get_role_channel()`: default naming, env var override, hyphen handling (4 tests)
+  - `notify_role_message()`: success, token missing, ImportError, API exception (4 tests)
+  - `notify_task_event()`: success with/without details, token missing (3 tests)
+  - `notify_broadcast()`: success, API exception (2 tests)
+  - Block Kit fallback: forced construction failure → plain text verified (1 test)
+  - CLI `main()`: role_message, task_event ×2, broadcast, unknown cmd, missing args, no args (7 tests)
+
+  **Test run**: `python3 -m unittest discover -s hooks/tests -p "test_*.py"` → 24 passed, 0 failed.
+
+  **Committed**: `feature/CR-004-slack-integration` (commit 6cb84e5) alongside TASK-001 through TASK-005.
+
+  Please review and approve when ready. After approval, this feature branch is ready for merge to development.
+
+---
 
 ### [Q-20260301-016] Review request for TASK-005: Inject Phase 2 and IP-5 Slack hooks into slash commands
 - **From**: developer

@@ -1,20 +1,11 @@
 # Task Board
 
-<!-- LAST_UPDATED: 2026-03-01T02:22:00Z -->
+<!-- LAST_UPDATED: 2026-03-01T02:40:00Z -->
 <!-- NEXT_ID: TASK-007 -->
 
 ## Pending
 
-### TASK-006: Unit tests for hooks/slack_notifier.py
-- **Status**: pending
-- **Priority**: high
-- **Assigned To**: integrator
-- **Project**: global
-- **CR**: CR-004
-- **Created**: 2026-03-01T02:17:00Z
-- **Created By**: architect
-- **Depends On**: TASK-003
-- **Description**: Write unit tests for hooks/slack_notifier.py with fully mocked slack_sdk. No live Slack API calls allowed in the test suite. Test file: hooks/tests/test_slack_notifier.py (or tests/test_slack_notifier.py). Required test cases: (1) notify_role_message: success path (mock returns ok), token missing (silent False), slack_sdk import error (silent False), API exception (stderr warning + False); (2) notify_task_event: success path with and without details arg, token missing; (3) notify_broadcast: success path, API exception; (4) _get_project(): session_state.json present with valid project, file missing (returns 'unknown'), malformed JSON (returns 'unknown'); (5) _get_role_channel(): default naming (role-developer), env var override (SLACK_ROLE_DEVELOPER=custom-channel), hyphen handling (production-engineer -> SLACK_ROLE_PRODUCTION_ENGINEER); (6) CLI main(): role_message command, task_event command with and without details, broadcast command, unknown command (warns to stderr exits 0), missing args (warns to stderr exits 0); (7) Block Kit fallback: simulate block construction failure, verify plain text fallback is used. All tests must use unittest.mock.patch or pytest-mock. Depends on TASK-003.
+<!-- No pending tasks -->
 
 ## In Progress
 
@@ -29,6 +20,20 @@
 <!-- No tasks in testing -->
 
 ## Approved
+
+### TASK-006: Unit tests for hooks/slack_notifier.py
+- **Status**: approved
+- **Priority**: high
+- **Assigned To**: integrator
+- **Project**: global
+- **CR**: CR-004
+- **Created**: 2026-03-01T02:17:00Z
+- **Created By**: architect
+- **Updated**: 2026-03-01T02:40:00Z
+- **Approved**: 2026-03-01T02:40:00Z
+- **Approved By**: manager
+- **Depends On**: TASK-003
+- **Description**: Unit tests for hooks/slack_notifier.py with fully mocked slack_sdk. 21 test cases covering all 7 required categories. No live Slack API calls. All tests use unittest.mock.patch or pytest-mock.
 
 ### TASK-005: Inject Phase 2 and IP-5 Slack hooks into slash commands
 - **Status**: approved

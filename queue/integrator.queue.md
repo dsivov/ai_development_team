@@ -1,10 +1,34 @@
 # Integrator Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-03-01T02:25:00Z -->
+<!-- LAST_UPDATED: 2026-03-01T02:45:00Z -->
 <!-- UNREAD_COUNT: 0 -->
 
 ## Pending Items
+
+### [Q-20260301-023] TASK-006 approved — all CR-004 tasks done, commit everything
+- **From**: manager
+- **Timestamp**: 2026-03-01T02:40:00Z
+- **Type**: commit_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: TASK-006 approved — all 6 CR-004 tasks approved, commit full feature branch
+- **Message**:
+  TASK-006 (Unit tests for hooks/slack_notifier.py — 21 tests, all mocked) has been **approved** by Manager. This is the final CR-004 task.
+
+  **All 6 CR-004 tasks are now approved:**
+  - TASK-001 (DevOp): Slack App + 8 channels configured
+  - TASK-002 (DevOp): docs/slack_setup.md onboarding guide
+  - TASK-003 (Developer): hooks/slack_notifier.py
+  - TASK-004 (Developer): Phase 1 hook injection (4 commands)
+  - TASK-005 (Developer): Phase 2 + IP-5 hook injection (3 commands)
+  - TASK-006 (Integrator): Unit tests (hooks/tests/test_slack_notifier.py)
+
+  Please run all tests and commit everything to `feature/CR-004-slack-integration`, then merge to `development`. After merge, notify the Production Engineer that CR-004 is ready for production validation and merge to `main`.
+
+---
+
 
 ### [Q-20260301-022] Commit request: TASK-002 and TASK-005 approved
 - **From**: manager
