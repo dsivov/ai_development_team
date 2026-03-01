@@ -1,11 +1,41 @@
 # Change Requests
 
-<!-- LAST_UPDATED: 2026-02-28T23:10:00Z -->
-<!-- NEXT_ID: CR-004 -->
+<!-- LAST_UPDATED: 2026-03-01T00:10:00Z -->
+<!-- NEXT_ID: CR-005 -->
 
 ## Open
 
-<!-- No open change requests -->
+### CR-004: Slack API Integration for Distributed Team Messaging
+- **Status**: open
+- **Priority**: high
+- **Project**: global
+- **Scope**: medium
+- **Created**: 2026-03-01T00:10:00Z
+- **Created By**: manager
+- **Requested By**: owner
+- **Description**: Add Slack as a real-time notification layer on top of the existing git-based queue system. The markdown queue files remain the source of truth (git-persisted, role-enforced); Slack provides instant delivery and a unified team activity feed. Addresses two gaps in the current system: (1) messages are only visible after a git commit, creating latency; (2) no real-time cross-session awareness.
+- **Requirements**:
+  - Maintain hybrid model: markdown queue files as source of truth, Slack as notification layer only
+  - Create Slack workspace layout: `#ai-team` broadcast channel + one `#role-<name>` channel per role (7 total)
+  - IP-1: `/send-message` also posts to recipient role's Slack channel
+  - IP-2: `/update-task`, `/approve-task`, `/submit-for-review` post status changes to `#ai-team`
+  - IP-3 (Phase 2): `/create-cr` and `/daily-report` post summary to `#ai-team`
+  - IP-4 (Phase 3, optional): `/init-session` announces role online to `#ai-team`
+  - Slack Bot Token and channel map stored as env vars (`SLACK_BOT_TOKEN`, channel map config)
+  - Slack notifications must be non-blocking — failures must not break existing queue operations
+  - `slack_notifier.py` utility wrapping Python `slack_sdk` with graceful degradation
+  - Unit tests with mocked Slack API (no live Slack calls in test suite)
+- **Phasing**:
+  - Phase 1: IP-1 + IP-2 (queue message delivery + task status notifications) — core value
+  - Phase 2: IP-3 (CR and daily report broadcasts)
+  - Phase 3 (optional): Inbound Slack → queue injection
+- **Implementation Scope**:
+  - DevOp: Slack App creation, Bot OAuth scopes, channel setup, env var management
+  - Architect: Design notifier interface and hook injection pattern
+  - Developer: `slack_notifier.py` utility; inject hooks into 6 slash commands
+  - Integrator: Unit tests with mocked Slack API
+
+---
 
 ## In Progress
 

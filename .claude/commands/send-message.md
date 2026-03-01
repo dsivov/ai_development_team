@@ -58,4 +58,9 @@ $ARGUMENTS
 7. Update the `<!-- UNREAD_COUNT: N -->` comment by incrementing by 1.
    Update the `<!-- LAST_UPDATED: ... -->` comment with the current timestamp.
 
-8. Display confirmation: `Message sent to <target_role>.`
+8. **Slack Notification** (non-blocking — failures must not affect this command):
+   - Run: `python hooks/slack_notifier.py role_message <sender_role> <target_role> "Message from <sender_role>" "<message>"`
+   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
+   - Do not alter the command's success/failure outcome based on Slack result
+
+9. Display confirmation: `Message sent to <target_role>.`

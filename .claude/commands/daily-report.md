@@ -63,4 +63,9 @@ description: Generate a daily status report (Manager only)
 
 4. Write the report file.
 
-5. Display a summary of the report to the user.
+5. **Slack Notification** (non-blocking — failures must not affect this command):
+   - Run: `python hooks/slack_notifier.py broadcast daily_report "Daily Report <YYYY-MM-DD>" "<summary: X tasks, Y CRs, Z commits>"`
+   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
+   - Do not alter the command's success/failure outcome based on Slack result
+
+6. Display a summary of the report to the user.

@@ -50,7 +50,12 @@ $ARGUMENTS
    - If status changed to `testing`: send a queue message to `integrator` with type `commit_request`
    - If status changed to `blocked`: send a queue message to `manager` with type `blocker`
 
-8. Display confirmation:
+8. **Slack Notification** (non-blocking — failures must not affect this command):
+   - Run: `python hooks/slack_notifier.py task_event <task-id> <new_status> <current_role> <project>`
+   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
+   - Do not alter the command's success/failure outcome based on Slack result
+
+9. Display confirmation:
    ```
    Task <task-id> updated: <old_status> → <new_status>
    ```

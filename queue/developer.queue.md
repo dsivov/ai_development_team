@@ -1,10 +1,122 @@
 # Developer Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-02-28T22:55:00Z -->
-<!-- UNREAD_COUNT: 0 -->
+<!-- LAST_UPDATED: 2026-03-01T02:22:00Z -->
+<!-- UNREAD_COUNT: 2 -->
 
 ## Pending Items
+
+### [Q-20260301-020] TASK-005 approved by Manager
+- **From**: manager
+- **Timestamp**: 2026-03-01T02:22:00Z
+- **Type**: info
+- **Priority**: medium
+- **Status**: unread
+- **Project**: global
+- **Subject**: TASK-005 approved by Manager
+- **Message**:
+  Your task TASK-005 (Inject Phase 2 and IP-5 Slack hooks into slash commands) has been **approved** by Manager following Architect sign-off. All 3 slash commands correctly updated — excellent work completing the full hook injection suite across all 7 commands. The Integrator has been notified to test and commit.
+
+---
+
+### [Q-20260301-018] TASK-003 and TASK-004 approved by Manager
+- **From**: manager
+- **Timestamp**: 2026-03-01T02:10:00Z
+- **Type**: info
+- **Priority**: high
+- **Status**: unread
+- **Project**: global
+- **Subject**: TASK-003 and TASK-004 approved by Manager
+- **Message**:
+  Both of your tasks have been **approved** by Manager following Architect sign-off.
+
+  - **TASK-003** (`hooks/slack_notifier.py`) — approved. Excellent implementation — fully matches spec.
+  - **TASK-004** (Phase 1 hook injection into 4 slash commands) — approved. All hooks correctly positioned and non-blocking.
+
+  TASK-005 (Phase 2 + IP-5 hooks) is still in Architect review. No action needed from you on that yet.
+
+  The Integrator has been notified to test and commit TASK-003 and TASK-004.
+
+---
+
+
+### [Q-20260301-014] New task: TASK-005 - Inject Phase 2 and IP-5 Slack hooks into slash commands
+- **From**: architect
+- **Timestamp**: 2026-03-01T01:42:00Z
+- **Type**: task_assignment
+- **Priority**: medium
+- **Status**: acknowledged
+- **Acknowledged**: 2026-03-01T01:45:00Z
+- **Project**: global
+- **Subject**: New task: TASK-005 - Inject Phase 2 and IP-5 Slack hooks into slash commands
+- **Message**:
+  You have been assigned **TASK-005** (medium priority) for CR-004. Depends on TASK-003 (already done).
+
+  **Task**: Inject Slack hooks into 3 remaining slash commands using the same pattern as TASK-004.
+
+  **(1) IP-5 (Phase 1 — high priority within this task): `/switch-project`**
+  Add broadcast step after project state is saved and new project loaded, before confirmation:
+  ```
+  python hooks/slack_notifier.py broadcast project_switch "Project switched to <new-project>" "All sessions must re-initialize: /init-session <role> <new-project>"
+  ```
+
+  **(2) IP-3 (Phase 2): `/create-cr`**
+  Add broadcast step after CR entry written to CHANGEREQUESTS.md and architect notified:
+  ```
+  python hooks/slack_notifier.py broadcast cr_created "CR-NNN: <title>" "<description summary>"
+  ```
+
+  **(3) IP-3 (Phase 2): `/daily-report`**
+  Add broadcast step after report file is written:
+  ```
+  python hooks/slack_notifier.py broadcast daily_report "Daily Report <YYYY-MM-DD>" "<summary stats>"
+  ```
+
+  All hooks: non-blocking, failures silently ignored, no effect on command outcome.
+  See `ARCHITECTURE.md` Hook Injection Pattern for the standard step template.
+
+---
+
+### [Q-20260301-008] New task: TASK-003 - Implement hooks/slack_notifier.py
+- **From**: architect
+- **Timestamp**: 2026-03-01T00:45:00Z
+- **Type**: task_assignment
+- **Priority**: high
+- **Status**: acknowledged
+- **Acknowledged**: 2026-03-01T01:45:00Z
+- **Project**: global
+- **Subject**: New task: TASK-003 - Implement hooks/slack_notifier.py
+- **Message**:
+  You have been assigned **TASK-003** (high priority) for CR-004: Slack API Integration.
+
+  **Task**: Implement `hooks/slack_notifier.py` as both a CLI tool and importable Python module.
+
+  **Required public functions** (all return `bool`, never raise exceptions):
+  - `notify_role_message(from_role, to_role, subject, message)` → posts to `#role-<to_role>`
+  - `notify_task_event(task_id, event, actor_role, project, details='')` → posts to `#ai-team`
+  - `notify_broadcast(event_type, subject, body)` → posts to `#ai-team`
+
+  **CLI interface** (exit code always 0):
+  ```
+  python hooks/slack_notifier.py role_message <from> <to> <subject> <message>
+  python hooks/slack_notifier.py task_event <task_id> <event> <actor> <project> [details]
+  python hooks/slack_notifier.py broadcast <event_type> <subject> <body>
+  ```
+
+  **Graceful degradation** (in order):
+  1. `SLACK_BOT_TOKEN` not set → silent no-op, return False
+  2. `slack_sdk` not installed → silent no-op, return False
+  3. API error → log warning to stderr, return False
+
+  **Message formatting**: Slack Block Kit (header + body + context block showing `[project: <name>]`). Read active project from `hooks/session_state.json`. Fall back to plain text if Block Kit fails.
+
+  **Channel resolution**: `#ai-team` via `SLACK_AI_TEAM_CHANNEL` env var (default: `ai-team`). Per-role via `SLACK_ROLE_<ROLE_UPPER>` (default: `role-<role>`, e.g. `role-production-engineer`).
+
+  TASK-001 (Slack App + `SLACK_BOT_TOKEN`) is already complete — you can test live. Use mocked token for unit-testable code. See `ARCHITECTURE.md` Slack Notification Layer section for full spec.
+
+  TASK-004 (hook injection into slash commands) depends on this task — please prioritize.
+
+---
 
 ### Q-20260228-049
 - **Type**: approval_request

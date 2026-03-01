@@ -55,7 +55,12 @@ $ARGUMENTS
    - Subject: `New CR: CR-NNN - <title>`
    - Message: Include the full CR description and requirements, and ask the Architect to design the architecture and create implementation tasks.
 
-8. Display confirmation:
+8. **Slack Notification** (non-blocking — failures must not affect this command):
+   - Run: `python hooks/slack_notifier.py broadcast cr_created "CR-NNN: <title>" "<description summary>"`
+   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
+   - Do not alter the command's success/failure outcome based on Slack result
+
+9. Display confirmation:
    ```
    Change Request CR-NNN created.
    Notification sent to Architect for design.

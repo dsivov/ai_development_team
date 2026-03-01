@@ -39,7 +39,12 @@ $ARGUMENTS
    - To the role listed in "Assigned To": type `info`, message "Your task TASK-NNN has been approved by Manager."
    - To `integrator`: type `commit_request`, message "Task TASK-NNN approved. Please test and commit the changes."
 
-8. Display confirmation:
+8. **Slack Notification** (non-blocking — failures must not affect this command):
+   - Run: `python hooks/slack_notifier.py task_event <task-id> approved manager <project>`
+   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
+   - Do not alter the command's success/failure outcome based on Slack result
+
+9. Display confirmation:
    ```
    Task <task-id> approved.
    Notifications sent to <assigned_role> and integrator.
