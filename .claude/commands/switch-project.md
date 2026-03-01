@@ -20,8 +20,8 @@ $ARGUMENTS
    If role is not `owner`, DENY and explain only Owner can switch projects.
 
 2. **Parse Arguments**:
-   - If `--list`: skip to step 10 (list available projects)
-   - If `--status`: skip to step 11 (show current project status)
+   - If `--list`: skip to step 11 (list available projects)
+   - If `--status`: skip to step 12 (show current project status)
    - Otherwise: the argument is the target project name
 
 3. **Validate Target Project Name**:
@@ -188,7 +188,12 @@ $ARGUMENTS
    - Increment `UNREAD_COUNT` by 1
    - Update `LAST_UPDATED` timestamp
 
-10. **List Available Projects** (--list mode):
+10. **Slack Notification** (non-blocking — failures must not affect this command):
+    - Run: `python hooks/slack_notifier.py broadcast project_switch "Project switched to <target-project>" "All sessions must re-initialize: /init-session <role> <target-project>"`
+    - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
+    - Do not alter the command's success/failure outcome based on Slack result
+
+11. **List Available Projects** (--list mode):
     a. Run `git branch --list "project/*"` to find all project snapshot branches
     b. Read current project from `hooks/session_state.json`
     c. Display:
@@ -204,7 +209,7 @@ $ARGUMENTS
        ```
     d. If no project branches exist, display: "No saved projects. Current project: <current>. Use /switch-project <name> to switch."
 
-11. **Show Current Project Status** (--status mode):
+12. **Show Current Project Status** (--status mode):
     a. Read `hooks/session_state.json` for current project
     b. Run `git branch --show-current` for current branch
     c. Run `git status --porcelain | wc -l` for uncommitted change count

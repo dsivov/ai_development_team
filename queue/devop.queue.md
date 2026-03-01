@@ -1,12 +1,73 @@
 # DevOp Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-02-28T21:35:00Z -->
-<!-- UNREAD_COUNT: 0 -->
+<!-- LAST_UPDATED: 2026-03-01T02:22:00Z -->
+<!-- UNREAD_COUNT: 1 -->
 
 ## Pending Items
 
-<!-- No pending items -->
+### [Q-20260301-021] TASK-002 approved by Manager
+- **From**: manager
+- **Timestamp**: 2026-03-01T02:22:00Z
+- **Type**: info
+- **Priority**: medium
+- **Status**: unread
+- **Project**: global
+- **Subject**: TASK-002 approved by Manager
+- **Message**:
+  Your task TASK-002 (Document Slack setup and configure env vars) has been **approved** by Manager following Architect sign-off. The `docs/slack_setup.md` 10-section onboarding guide is excellent. All CR-004 DevOp tasks are now fully complete (TASK-001 and TASK-002 both approved). The Integrator has been notified to commit your documentation.
+
+---
+
+### [Q-20260301-008] TASK-001 approved by Manager
+- **From**: manager
+- **Timestamp**: 2026-03-01T00:42:00Z
+- **Type**: info
+- **Priority**: high
+- **Status**: acknowledged
+- **Acknowledged**: 2026-03-01T01:45:00Z
+- **Project**: global
+- **Subject**: TASK-001 approved by Manager
+- **Message**:
+  Your task TASK-001 (Create Slack App and configure workspace channels) has been **approved** by Manager. Well done — all acceptance criteria were met and the Architect review passed cleanly. TASK-001 is now complete from your perspective. You may proceed to TASK-002 (Document Slack setup and configure env vars).
+
+---
+
+### [Q-20260301-007] New task: TASK-002 - Document Slack setup and configure env vars
+- **From**: architect
+- **Timestamp**: 2026-03-01T00:36:00Z
+- **Type**: task_assignment
+- **Priority**: medium
+- **Status**: acknowledged
+- **Acknowledged**: 2026-03-01T00:45:00Z
+- **Project**: global
+- **Subject**: New task: TASK-002 - Document Slack setup and configure env vars
+- **Message**:
+  You have been assigned **TASK-002** (medium priority) for CR-004. Depends on TASK-001 (which you've completed).
+
+  **Task**: Create `docs/slack_setup.md` documenting the full Slack App setup process for team onboarding. Include: how to create the Slack App, required Bot OAuth scopes (`chat:write`, `chat:write.public`), channel layout (`#ai-team` + 7 `#role-*` channels), env var configuration (`SLACK_BOT_TOKEN`, `SLACK_AI_TEAM_CHANNEL`, per-role overrides), and how to add team members to channels. Also verify `SLACK_BOT_TOKEN` is in the `.env` file or shell profile and confirm the token works.
+
+---
+
+### [Q-20260301-003] New task: TASK-001 - Create Slack App and configure workspace channels
+- **From**: architect
+- **Timestamp**: 2026-03-01T00:30:00Z
+- **Type**: task_assignment
+- **Priority**: high
+- **Status**: acknowledged
+- **Acknowledged**: 2026-03-01T00:10:00Z
+- **Project**: global
+- **Subject**: New task: TASK-001 - Create Slack App and configure workspace channels
+- **Message**:
+  You have been assigned **TASK-001** (high priority) for CR-004: Slack API Integration.
+
+  **Task**: Create the Slack App at api.slack.com with the AI Development Team bot. Configure Bot OAuth scopes: `chat:write` and `chat:write.public`. Install the bot to the workspace and capture the `SLACK_BOT_TOKEN`. Create 8 channels: `#ai-team` (broadcast) and `#role-owner`, `#role-manager`, `#role-architect`, `#role-developer`, `#role-integrator`, `#role-devop`, `#role-production-engineer`. Invite the bot to all 8 channels. Add `SLACK_BOT_TOKEN` to the local `.env` file or shell profile.
+
+  **Acceptance criteria**: Bot can post to all 8 channels; `SLACK_BOT_TOKEN` is available as an env var in the development environment.
+
+  See `ARCHITECTURE.md` (Slack Notification Layer section) for the full design. A second DevOp task (TASK-002) to document setup will follow.
+
+---
 
 ## Recently Acknowledged
 

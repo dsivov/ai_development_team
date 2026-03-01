@@ -49,7 +49,12 @@ $ARGUMENTS
     - Subject: `TASK-NNN submitted for review`
     - Message: Brief notification that the task was submitted
 
-11. Display confirmation:
+11. **Slack Notification** (non-blocking — failures must not affect this command):
+    - Run: `python hooks/slack_notifier.py task_event <task-id> "submitted for review" <current_role> <project>`
+    - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
+    - Do not alter the command's success/failure outcome based on Slack result
+
+12. Display confirmation:
     ```
     Task <task-id> submitted for review.
     Review request sent to Architect.

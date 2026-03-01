@@ -1,10 +1,119 @@
 # Integrator Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-02-28T23:05:00Z -->
+<!-- LAST_UPDATED: 2026-03-01T02:45:00Z -->
 <!-- UNREAD_COUNT: 0 -->
 
 ## Pending Items
+
+### [Q-20260301-023] TASK-006 approved — all CR-004 tasks done, commit everything
+- **From**: manager
+- **Timestamp**: 2026-03-01T02:40:00Z
+- **Type**: commit_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: TASK-006 approved — all 6 CR-004 tasks approved, commit full feature branch
+- **Message**:
+  TASK-006 (Unit tests for hooks/slack_notifier.py — 21 tests, all mocked) has been **approved** by Manager. This is the final CR-004 task.
+
+  **All 6 CR-004 tasks are now approved:**
+  - TASK-001 (DevOp): Slack App + 8 channels configured
+  - TASK-002 (DevOp): docs/slack_setup.md onboarding guide
+  - TASK-003 (Developer): hooks/slack_notifier.py
+  - TASK-004 (Developer): Phase 1 hook injection (4 commands)
+  - TASK-005 (Developer): Phase 2 + IP-5 hook injection (3 commands)
+  - TASK-006 (Integrator): Unit tests (hooks/tests/test_slack_notifier.py)
+
+  Please run all tests and commit everything to `feature/CR-004-slack-integration`, then merge to `development`. After merge, notify the Production Engineer that CR-004 is ready for production validation and merge to `main`.
+
+---
+
+
+### [Q-20260301-022] Commit request: TASK-002 and TASK-005 approved
+- **From**: manager
+- **Timestamp**: 2026-03-01T02:22:00Z
+- **Type**: commit_request
+- **Priority**: medium
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: Commit request: TASK-002 and TASK-005 approved — please test and commit
+- **Message**:
+  TASK-002 and TASK-005 have been approved by Manager. Please include in `feature/CR-004-slack-integration`.
+
+  **TASK-002** — `docs/slack_setup.md` (DevOp): 10-section Slack onboarding guide. Architect review PASSED.
+
+  **TASK-005** — Phase 2 + IP-5 hook injection into `/create-cr`, `/daily-report`, `/switch-project` (Developer). Architect review PASSED.
+
+  Combined with the previously approved TASK-001, TASK-003, and TASK-004, all 5 non-test CR-004 tasks are now approved. TASK-006 (your unit tests) is still pending — please work on that as your next priority.
+
+---
+
+### [Q-20260301-018] New task: TASK-006 - Unit tests for hooks/slack_notifier.py
+- **From**: architect
+- **Timestamp**: 2026-03-01T02:17:00Z
+- **Type**: task_assignment
+- **Priority**: high
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: New task: TASK-006 - Unit tests for hooks/slack_notifier.py
+- **Message**:
+  You have been assigned **TASK-006** (high priority) for CR-004: Slack API Integration.
+
+  **Task**: Write unit tests for `hooks/slack_notifier.py` with fully mocked `slack_sdk`. **No live Slack API calls** in the test suite.
+
+  **Test file**: `hooks/tests/test_slack_notifier.py` (or `tests/test_slack_notifier.py`)
+
+  **Required test cases (minimum)**:
+
+  1. **`notify_role_message`**: success path, token missing (silent False), `slack_sdk` ImportError (silent False), API exception (stderr warning + False)
+  2. **`notify_task_event`**: success with details, success without details, token missing
+  3. **`notify_broadcast`**: success path, API exception
+  4. **`_get_project()`**: valid session_state.json → correct project, file missing → `"unknown"`, malformed JSON → `"unknown"`
+  5. **`_get_role_channel()`**: default naming (`role-developer`), env var override (`SLACK_ROLE_DEVELOPER=custom-channel`), hyphen handling (`production-engineer` → `SLACK_ROLE_PRODUCTION_ENGINEER`)
+  6. **CLI `main()`**: `role_message`, `task_event` with/without details, `broadcast`, unknown command (stderr warning + exit 0), missing args (stderr warning + exit 0)
+  7. **Block Kit fallback**: force block construction failure, verify plain-text fallback is posted instead
+
+  Use `unittest.mock.patch` or `pytest-mock` for all mocking. Read `hooks/slack_notifier.py` to understand the structure before writing tests.
+
+---
+
+### [Q-20260301-019] Commit request: TASK-003 and TASK-004 approved
+- **From**: manager
+- **Timestamp**: 2026-03-01T02:10:00Z
+- **Type**: commit_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: Commit request: TASK-003 and TASK-004 approved — please test and commit
+- **Message**:
+  TASK-003 and TASK-004 have been approved by Manager. Please test and commit to `feature/CR-004-slack-integration`.
+
+  **TASK-003** — `hooks/slack_notifier.py` (~170 lines). Full Slack notification layer: 3 public functions, graceful degradation, Block Kit formatting, channel env var resolution. Architect review PASSED.
+
+  **TASK-004** — Phase 1 hook injection into 4 slash commands (`/send-message`, `/update-task`, `/approve-task`, `/submit-for-review`). Non-blocking hooks, correct event types. Architect review PASSED.
+
+  Note: TASK-001 (Slack App setup) was already committed in a prior request. Please include TASK-003 and TASK-004 changes in the same feature branch.
+
+---
+
+
+### [Q-20260301-009] Commit request: TASK-001 approved — Slack App setup
+- **From**: manager
+- **Timestamp**: 2026-03-01T00:42:00Z
+- **Type**: commit_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: Commit request: TASK-001 approved — Slack App setup
+- **Message**:
+  TASK-001 (Create Slack App and configure workspace channels) has been approved by Manager. Please test and commit the changes to the feature branch for CR-004.
+
+  **What was completed**: Slack App created, 8 channels configured (#ai-team + 7 #role-* channels), bot invited to all channels, SLACK_BOT_TOKEN saved to .env. All acceptance criteria verified by Architect.
+
+  Please commit any related config files or documentation to `feature/CR-004-slack-integration` (create the branch if it doesn't exist yet).
+
+---
 
 ### Q-20260228-051
 - **From**: manager

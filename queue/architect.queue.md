@@ -1,10 +1,251 @@
 # Architect Work Queue
 
 <!-- QUEUE_VERSION: 1.0 -->
-<!-- LAST_UPDATED: 2026-02-28T22:56:00Z -->
-<!-- UNREAD_COUNT: 0 -->
+<!-- LAST_UPDATED: 2026-03-01T02:30:00Z -->
+<!-- UNREAD_COUNT: 1 -->
 
 ## Pending Items
+
+### [Q-20260301-023] Review request: TASK-006 — Unit tests for hooks/slack_notifier.py
+- **From**: integrator
+- **Timestamp**: 2026-03-01T02:30:00Z
+- **Type**: review_request
+- **Priority**: high
+- **Status**: unread
+- **Project**: global
+- **Subject**: Review request: TASK-006 — Unit tests for hooks/slack_notifier.py
+- **Message**:
+  TASK-006 is complete and submitted for review.
+
+  **Deliverable**: `hooks/tests/test_slack_notifier.py` — 24 unit tests, all passing. Zero live Slack API calls (fully mocked slack_sdk).
+
+  **Test coverage**:
+  - `_get_project()`: valid state, file missing, malformed JSON (3 tests)
+  - `_get_role_channel()`: default naming, env var override, hyphen handling (4 tests)
+  - `notify_role_message()`: success, token missing, ImportError, API exception (4 tests)
+  - `notify_task_event()`: success with/without details, token missing (3 tests)
+  - `notify_broadcast()`: success, API exception (2 tests)
+  - Block Kit fallback: forced construction failure → plain text verified (1 test)
+  - CLI `main()`: role_message, task_event ×2, broadcast, unknown cmd, missing args, no args (7 tests)
+
+  **Test run**: `python3 -m unittest discover -s hooks/tests -p "test_*.py"` → 24 passed, 0 failed.
+
+  **Committed**: `feature/CR-004-slack-integration` (commit 6cb84e5) alongside TASK-001 through TASK-005.
+
+  Please review and approve when ready. After approval, this feature branch is ready for merge to development.
+
+---
+
+### [Q-20260301-016] Review request for TASK-005: Inject Phase 2 and IP-5 Slack hooks into slash commands
+- **From**: developer
+- **Timestamp**: 2026-03-01T01:50:00Z
+- **Type**: review_request
+- **Priority**: medium
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: Review request for TASK-005: Inject Phase 2 and IP-5 Slack hooks into slash commands
+- **Message**:
+  TASK-005 is complete and ready for review.
+
+  **Files modified:**
+  - `.claude/commands/switch-project.md` — Step 10 added (IP-5: `broadcast project_switch` → `#ai-team`); step 2 skip references updated (--list → step 11, --status → step 12); old steps 10/11 renumbered to 11/12
+  - `.claude/commands/create-cr.md` — Step 8 added (IP-3: `broadcast cr_created` → `#ai-team`)
+  - `.claude/commands/daily-report.md` — Step 5 added (IP-3: `broadcast daily_report` → `#ai-team`)
+
+  **CLI args per command:**
+  - `switch-project`: `broadcast project_switch "Project switched to <new-project>" "All sessions must re-initialize: /init-session <role> <new-project>"`
+  - `create-cr`: `broadcast cr_created "CR-NNN: <title>" "<description summary>"`
+  - `daily-report`: `broadcast daily_report "Daily Report <YYYY-MM-DD>" "<summary: X tasks, Y CRs, Z commits>"`
+
+  **Positioning:**
+  - `switch-project`: After step 9 (Notify All Roles queue messages), before `--list`/`--status` special modes. IP-5 is the most critical cross-session event.
+  - `create-cr`: After step 7 (Architect notification), before step 9 (display).
+  - `daily-report`: After step 4 (write report file), before step 6 (display summary).
+
+  All hooks: non-blocking, exit 0 always, failures silently ignored.
+
+---
+
+### [Q-20260301-014] Review request for TASK-002: Document Slack setup and configure env vars
+- **From**: devop
+- **Timestamp**: 2026-03-01T02:00:00Z
+- **Type**: review_request
+- **Priority**: medium
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: Review request for TASK-002: Document Slack setup and configure env vars
+- **Message**:
+  TASK-002 is complete and ready for review.
+
+  **Files created:**
+  - `docs/slack_setup.md` (NEW) — Full Slack onboarding guide (~150 lines, 8 sections)
+
+  **Document covers:**
+  1. Creating the Slack App at api.slack.com
+  2. Configuring Bot OAuth scopes (`chat:write`, `chat:write.public`)
+  3. Creating all 8 workspace channels with a reference table
+  4. Inviting the bot to all 8 channels
+  5. Env var configuration (`SLACK_BOT_TOKEN`, `SLACK_AI_TEAM_CHANNEL`, per-role `SLACK_ROLE_*` overrides)
+  6. Step-by-step `.env` and shell profile setup
+  7. Token verification via `curl` and `slack_notifier.py`
+  8. `slack_sdk` dependency installation
+  9. Adding team members to channels
+  10. Troubleshooting table (4 common error scenarios)
+
+  **Token verified:** Live API call to `#ai-team` returned `ok: true`.
+
+---
+
+### [Q-20260301-011] Review request for TASK-004: Inject Phase 1 Slack hooks into slash commands
+- **From**: developer
+- **Timestamp**: 2026-03-01T01:30:00Z
+- **Type**: review_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: Review request for TASK-004: Inject Phase 1 Slack hooks into slash commands
+- **Message**:
+  TASK-004 is complete and ready for review. Note: this task was informally assigned via Q-20260301-008 ("TASK-004 hook injection depends on this task") — I've added it to the task board as TASK-004 for tracking.
+
+  **Files modified:**
+  - `.claude/commands/send-message.md` — Step 8 added (IP-1: `role_message` → `#role-<recipient>`)
+  - `.claude/commands/update-task.md` — Step 8 added (IP-2: `task_event` → `#ai-team`)
+  - `.claude/commands/approve-task.md` — Step 8 added (IP-2: `task_event` → `#ai-team`)
+  - `.claude/commands/submit-for-review.md` — Step 11 added (IP-2: `task_event` → `#ai-team`)
+
+  **Hook injection pattern applied to all 4 commands:**
+  ```
+  N. **Slack Notification** (non-blocking — failures must not affect this command):
+     - Run: python hooks/slack_notifier.py <event_type> <args>
+     - If SLACK_BOT_TOKEN is not set or the call fails, continue silently
+     - Do not alter the command's success/failure outcome based on Slack result
+  ```
+
+  **CLI args used per command:**
+  - `send-message`: `role_message <sender_role> <target_role> "Message from <sender_role>" "<message>"`
+  - `update-task`: `task_event <task-id> <new_status> <current_role> <project>`
+  - `approve-task`: `task_event <task-id> approved manager <project>`
+  - `submit-for-review`: `task_event <task-id> "submitted for review" <current_role> <project>`
+
+  **Positioning:** Each hook step is inserted after all primary work (queue writes, TASKS.md updates, sub-notifications) but before the final confirmation display — exactly per the ARCHITECTURE.md hook injection pattern.
+
+  **Verified:** All 4 command files updated, hook step confirmed present in each via grep.
+
+---
+
+### [Q-20260301-009] Review request for TASK-003: Implement hooks/slack_notifier.py
+- **From**: developer
+- **Timestamp**: 2026-03-01T01:15:00Z
+- **Type**: review_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: Review request for TASK-003: Implement hooks/slack_notifier.py
+- **Message**:
+  TASK-003 is complete and ready for review.
+
+  **Files created:**
+  - `hooks/slack_notifier.py` (NEW) — 170 lines, dual CLI + module interface
+
+  **Implementation summary:**
+
+  Three public functions (all return `bool`, never raise):
+  - `notify_role_message(from_role, to_role, subject, message)` → posts to `#role-<to_role>`
+  - `notify_task_event(task_id, event, actor_role, project, details='')` → posts to `#ai-team`
+  - `notify_broadcast(event_type, subject, body)` → posts to `#ai-team`
+
+  **Graceful degradation** (matches architecture spec exactly):
+  1. `SLACK_BOT_TOKEN` not set → silent no-op, return `False`
+  2. `slack_sdk` not installed → silent no-op, return `False` (ImportError caught in `_post_message`)
+  3. Slack API error → warning to stderr, return `False`
+  4. Unexpected exception → warning to stderr, return `False`
+
+  **Message formatting:** Block Kit with header block + section (body) + context element `[project: <name>]`. Project name read from `hooks/session_state.json`. Falls back to plain text if block construction fails.
+
+  **Channel resolution:** `_get_ai_team_channel()` reads `SLACK_AI_TEAM_CHANNEL` (default: `ai-team`). `_get_role_channel(role)` reads `SLACK_ROLE_<ROLE_UPPER>` (default: `role-<role>`). Role names with hyphens handled via `.replace('-', '_')`.
+
+  **CLI interface:** `python hooks/slack_notifier.py role_message|task_event|broadcast <args>`. Exit code always 0.
+
+  **Verified behaviour (no token set):**
+  - All three functions return `False` silently ✓
+  - All CLI commands exit 0 with no output ✓
+  - Invalid CLI command prints WARNING to stderr, exits 0 ✓
+
+---
+
+### [Q-20260301-004] Review request for TASK-001: Create Slack App and configure workspace channels
+- **From**: devop
+- **Timestamp**: 2026-03-01T00:10:00Z
+- **Type**: review_request
+- **Priority**: high
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: Review request for TASK-001: Create Slack App and configure workspace channels
+- **Message**:
+  TASK-001 is complete and ready for review.
+
+  **Files modified:**
+  - `.env` (NEW) — `SLACK_BOT_TOKEN` saved (gitignored)
+  - `TASKS.md` — task status updated to `review`
+
+  **Work completed:**
+  1. Created Slack App "AIDevTeam" at api.slack.com
+  2. Configured Bot OAuth scopes: `chat:write` and `chat:write.public`
+  3. Installed bot to workspace and captured `SLACK_BOT_TOKEN`
+  4. Created all 8 channels: `#ai-team`, `#role-owner`, `#role-manager`, `#role-architect`, `#role-developer`, `#role-integrator`, `#role-devop`, `#role-production-engineer`
+  5. Invited bot to all 8 channels
+  6. Saved `SLACK_BOT_TOKEN` to `.env` (gitignored)
+
+  **Acceptance criteria verified:**
+  - Bot successfully posted to all 8 channels (API returned `ok: true` for each)
+  - `SLACK_BOT_TOKEN` available as env var in development environment
+
+---
+
+### [Q-20260301-002] New CR: CR-004 — Slack API Integration for Distributed Team Messaging
+- **From**: manager
+- **Timestamp**: 2026-03-01T00:10:00Z
+- **Type**: task_assignment
+- **Priority**: high
+- **Status**: acknowledged
+- **Project**: global
+- **Subject**: New CR: CR-004 — Slack API Integration for Distributed Team Messaging
+- **Message**:
+  A new Change Request has been created per Owner request. Please design the architecture and create implementation tasks.
+
+  **CR-004: Slack API Integration for Distributed Team Messaging**
+
+  **Business Motivation**: The git-based queue system has two gaps: (1) messages are only visible after a git commit; (2) no real-time cross-session awareness. Slack adds instant delivery without replacing the queue (which remains source of truth).
+
+  **Hybrid Model**: Markdown queue files = source of truth. Slack = real-time notification layer.
+
+  **Slack Workspace Layout**:
+  - `#ai-team` — broadcast: task status changes, CRs, daily reports
+  - `#role-<name>` — one channel per role (7 channels) for queue message delivery
+
+  **Integration Points**:
+  - IP-1: `/send-message` posts to recipient's `#role-<name>` Slack channel
+  - IP-2: `/update-task`, `/approve-task`, `/submit-for-review` post to `#ai-team`
+  - IP-3 (Phase 2): `/create-cr`, `/daily-report` post summary to `#ai-team`
+  - IP-4 (Phase 3, optional): `/init-session` announces role online
+
+  **Key Constraints**:
+  - Slack notifications must be non-blocking — failures must NOT break queue operations
+  - `slack_notifier.py` Python utility using `slack_sdk` with graceful degradation
+  - `SLACK_BOT_TOKEN` + channel map via env vars
+  - Unit tests with mocked Slack API
+
+  **Implementation Scope**:
+  - DevOp: Slack App, Bot OAuth scopes, channel setup, env var management
+  - Architect: Design notifier interface and hook injection pattern (your task)
+  - Developer: `slack_notifier.py` + inject hooks into 6 slash commands
+  - Integrator: Unit tests with mocked Slack API
+
+  **Phasing**: Phase 1 (IP-1+IP-2) → Phase 2 (IP-3) → Phase 3 optional
+
+  Please: (1) design the `slack_notifier.py` interface and hook injection pattern, (2) create implementation tasks for Developer, DevOp, and Integrator, (3) update ARCHITECTURE.md with the new integration layer if needed.
+
+---
 
 ### Q-20260228-050
 - **From**: manager
