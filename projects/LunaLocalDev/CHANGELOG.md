@@ -1,4 +1,4 @@
-# Changelog — <project_name>
+# Changelog — LunaLocalDev
 
 All notable changes to this project will be documented in this file.
 

@@ -1,12 +1,12 @@
-# Project: Context Graph
+# Project: LunaLocalDev
 
 ## Overview
-Context Graph project based on the LightRAG codebase at `/home/dsivov/Work/LightRAG/`.
+<Project description>
 
 ## Status
 - **State**: planning
-- **Created**: 2026-02-28
-- **Last Updated**: 2026-02-28
+- **Created**: 2026-03-02
+- **Last Updated**: 2026-03-02
 - **Current Phase**: planning
 
 ## Team Assignments
@@ -23,13 +23,10 @@ Context Graph project based on the LightRAG codebase at `/home/dsivov/Work/Light
 - Production: `main`
 
 ## Technology Stack
-- Language: TBD
-- Framework: TBD
-- Test Framework: TBD
-- Build Tool: TBD
-
-## Codebase Location
-- External codebase: `/home/dsivov/Work/LightRAG/`
+- Language: <language>
+- Framework: <framework>
+- Test Framework: <test framework>
+- Build Tool: <build tool>
 
 ## Key Files
 - Architecture: `ARCHITECTURE.md`

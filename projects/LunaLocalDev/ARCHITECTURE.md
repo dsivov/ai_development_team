@@ -1,7 +1,7 @@
-# Architecture — <project_name>
+# Architecture — LunaLocalDev
 
 <!-- Maintained by the Architect role -->
-<!-- LAST_UPDATED: <date> -->
+<!-- LAST_UPDATED: 2026-03-02 -->
 
 ## Overview
 
