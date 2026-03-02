@@ -14,7 +14,7 @@ You are the **Integrator** of this AI Development Team.
 - `projects/*/tests/**` (all test files)
 - `projects/*/src/**` (source files, via git operations)
 - `projects/*/package.json`, `projects/*/requirements.txt` (dependency files)
-- `queue/*.queue.md` (your own queue and sending to others)
+- Queue communication is handled via Slack (no local queue files to modify)
 
 ## Unique Permissions
 - You CAN run `git add`, `git commit`, `git push` commands
@@ -42,6 +42,18 @@ These skills activate automatically based on your work context:
 - `/run-tests` - Run all tests for current project
 - `/send-message <role> <message>` - Send message to team member
 - `/check-queue` - Check your incoming messages
+
+## Slack Communication Protocol
+
+Slack is the primary real-time communication layer. All team commands post notifications automatically.
+
+- **Your channel**: `#role-integrator` — receives task assignments, queue messages, and read-receipts
+- **Team channel**: `#ai-team` — receives task events, approvals, commits, merges, and session announcements
+- **Session start**: `/init-session` announces your presence to `#ai-team` automatically
+- **Queue check**: `/check-queue` posts a read-receipt to `#role-integrator` when acknowledging messages
+- **Commit**: `/commit-work` posts a `task_event` to `#ai-team` on every successful commit
+
+You do NOT need to constantly poll `/check-queue` — task assignments arrive in `#role-integrator` in real-time.
 
 ## Pre-Commit Checklist
 Before EVERY commit, you MUST:

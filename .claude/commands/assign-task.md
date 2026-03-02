@@ -40,14 +40,12 @@ $ARGUMENTS
 
 6. If the task also exists in `projects/<project>/TASKS.md`, update it there too.
 
-7. Send a queue notification to the assigned role:
-   - Type: `task_assignment`
-   - Priority: matches task priority
-   - Subject: `Task TASK-NNN assigned to you`
-   - Message: Include the full task details (subject, description, priority, project, related CR)
+7. **Notify assigned role via Slack queue**:
+   - Run: `python hooks/slack_queue.py post <target_role> manager "Task <task-id> assigned to you" "<task subject> — <task description>" --type=task_assignment --priority=<priority> --project=<project> --task-id=<task-id>`
+   - If delivery fails, warn but continue.
 
 8. Display confirmation:
    ```
    Task <task-id> assigned to <role>.
-   Queue notification sent.
+   Slack notification sent.
    ```

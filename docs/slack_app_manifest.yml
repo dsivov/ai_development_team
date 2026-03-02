@@ -1,0 +1,49 @@
+_metadata:
+  major_version: 1
+  minor_version: 1
+
+display_information:
+  name: AIDevTeam
+  description: >-
+    AI Development Team bot for multi-role coordination, task management,
+    and queue-based communication across Slack channels.
+  background_color: "#1a1a2e"
+
+features:
+  bot_user:
+    display_name: AIDevTeam
+    always_online: true
+
+oauth_config:
+  scopes:
+    bot:
+      # Read message history in public channels
+      - channels:history
+      # Create and manage public channels (create, archive, rename, set topic/purpose)
+      - channels:manage
+      # List public channels and view basic channel info
+      - channels:read
+      # Join public channels
+      - channels:join
+      # Post messages in channels the bot is a member of
+      - chat:write
+      # Post messages in any public channel without joining
+      - chat:write.public
+      # View emoji reactions on messages
+      - reactions:read
+      # Add and remove emoji reactions
+      - reactions:write
+      # View pinned messages in channels
+      - pins:read
+      # Pin and unpin messages in channels
+      - pins:write
+
+settings:
+  event_subscriptions:
+    bot_events:
+      - message.channels
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

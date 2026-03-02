@@ -46,10 +46,12 @@ $ARGUMENTS
 
 6. After successful commit:
    - If a task-id was provided, update task status in `TASKS.md` to `testing`
-   - Send a queue notification to `manager`:
-     - Type: `info`
-     - Subject: `Committed: [TASK-NNN] <commit message>`
-     - Message: Include commit hash, branch, files changed
+   - **Notify manager via Slack queue**:
+     Run: `python hooks/slack_queue.py post manager integrator "Committed: [<task-id>] <commit message>" "Commit: <hash> | Branch: <branch> | Files: <count> changed" --type=info --project=<project> --task-id=<task-id>`
+   - **Broadcast**:
+     Run: `python hooks/slack_queue.py broadcast task_event "Task <task-id>: committed" "Commit <hash> on <branch> — <files changed> files" --project=<project>`
+   - If no task-id was provided, use `N/A` as the task-id
+   - If delivery fails, warn but continue.
 
 7. Display commit summary:
    ```
@@ -59,6 +61,6 @@ $ARGUMENTS
    Message: <message>
    Files:   <count> changed
    Tests:   ALL PASSED (X passed, Y skipped)
-   Push:    ✓ pushed to origin/<branch>
+   Push:    pushed to origin/<branch>
    ══════════════════════
    ```

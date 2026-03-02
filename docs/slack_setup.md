@@ -1,7 +1,8 @@
 # Slack Setup Guide
 
 This document covers how to set up the Slack App and workspace for the AI Development Team
-notification layer (CR-004). Follow these steps when onboarding a new workspace.
+queue system. Slack is the **single source of truth** for all inter-role communication.
+Follow these steps when onboarding a new workspace, or use the bootstrap script for automation.
 
 ---
 
@@ -18,9 +19,17 @@ notification layer (CR-004). Follow these steps when onboarding a new workspace.
 ## 2. Configure Bot OAuth Scopes
 
 1. In the left sidebar, go to **"OAuth & Permissions"**
-2. Scroll to **"Bot Token Scopes"** and add:
+2. Scroll to **"Bot Token Scopes"** and add all of the following:
+   - `channels:history` — read message history from channels
+   - `channels:manage` — create and manage channels
+   - `channels:read` — list channels and get channel info
+   - `channels:join` — join public channels
    - `chat:write` — post messages to channels the bot is a member of
    - `chat:write.public` — post to public channels without joining
+   - `reactions:read` — read emoji reactions on messages
+   - `reactions:write` — add emoji reactions to messages
+   - `pins:read` — read pinned messages
+   - `pins:write` — pin and unpin messages
 3. Scroll up and click **"Install to Workspace"**
 4. Review and click **"Allow"**
 5. Copy the **Bot User OAuth Token** (starts with `xoxb-`) — this is your `SLACK_BOT_TOKEN`
@@ -121,17 +130,17 @@ curl -s -X POST "https://slack.com/api/chat.postMessage" \
 
 Expected response: `{"ok": true, ...}`
 
-Or use the notifier script directly (requires `slack_sdk` installed and token set):
+Or use the queue script directly (requires `slack_sdk` installed and token set):
 
 ```bash
-python hooks/slack_notifier.py broadcast test "Bot online" "Slack integration verified."
+python hooks/slack_queue.py broadcast test "Bot online" "Slack queue system verified."
 ```
 
 ---
 
 ## 7. Install the `slack_sdk` Dependency
 
-The `hooks/slack_notifier.py` script requires the Slack Python SDK:
+The `hooks/slack_queue.py` script requires the Slack Python SDK:
 
 ```bash
 pip install slack_sdk
@@ -163,13 +172,35 @@ To add members: open the channel → click the member count at the top → **"Ad
 | `channel_not_found` error | Bot not in channel | `/invite @AIDevTeam` in the channel |
 | `not_authed` error | Token missing or invalid | Check `SLACK_BOT_TOKEN` env var |
 | Silent no-op, no error | `slack_sdk` not installed or token not set | `pip install slack_sdk`, check `.env` |
-| `missing_scope` error | OAuth scopes not configured | Add `chat:write` and `chat:write.public` in app settings |
+| `missing_scope` error | OAuth scopes not configured | Add all 10 required scopes in app settings (see Section 2) |
+
+---
+
+## Automated Bootstrap
+
+Instead of manually creating channels (steps 3-4), use the bootstrap script:
+
+```bash
+python scripts/bootstrap_slack.py
+```
+
+This creates all 8 channels, sets topics, joins the bot, and pins welcome messages. Supports `--prefix` and `--dry-run` flags. See `scripts/bootstrap_slack.py --help` for details.
+
+To export current config for replication:
+
+```bash
+python scripts/export_slack_config.py --output slack_config.json
+```
+
+A Slack App Manifest template is available at `docs/slack_app_manifest.yml`.
 
 ---
 
 ## Reference
 
 - Slack App dashboard: [https://api.slack.com/apps](https://api.slack.com/apps)
-- Notifier implementation: `hooks/slack_notifier.py`
-- Architecture spec: `ARCHITECTURE.md` → Slack Notification Layer section
-- CR: CR-004 — Slack API Integration for Distributed Team Messaging
+- Queue engine: `hooks/slack_queue.py`
+- Bootstrap script: `scripts/bootstrap_slack.py`
+- Export script: `scripts/export_slack_config.py`
+- App manifest template: `docs/slack_app_manifest.yml`
+- Architecture spec: `ARCHITECTURE.md` → Slack Queue System section

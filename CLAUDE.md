@@ -30,16 +30,35 @@ Do NOT attempt to perform actions outside your role's permissions.
 
 ## Communication Protocol
 
-All team communication happens through queue files in the `queue/` directory.
+All team communication flows through Slack channels.
 - To send a message: `/send-message <role> <message>`
 - To check your inbox: `/check-queue`
-- Messages must be committed to git to be visible to other sessions
 
 ### Communication Rules
-1. Always use the queue system - never modify another role's working files directly
+1. Always use Slack channels - never modify another role's working files directly
 2. Include your role, project context, and relevant task IDs in messages
 3. Mark queue items as acknowledged when you read them
 4. Respond to `critical` and `high` priority items promptly
+
+### Slack Channels
+
+| Channel | Purpose |
+|---------|---------|
+| `#ai-team` | Team-wide announcements, task events, session starts, merges, project switches |
+| `#role-owner` | Owner queue messages and read-receipts |
+| `#role-manager` | Manager task updates, review requests, and read-receipts |
+| `#role-architect` | Architect task assignments, queue messages, and read-receipts |
+| `#role-developer` | Developer task assignments, queue messages, and read-receipts |
+| `#role-integrator` | Integrator task assignments, commit requests, and read-receipts |
+| `#role-devop` | DevOp task assignments, infrastructure requests, and read-receipts |
+| `#role-production-engineer` | Production Engineer merge requests and read-receipts |
+
+### State Tracking
+
+Queue item state is tracked via Slack message reactions:
+- **No reaction** — Unread / not yet seen
+- **:eyes:** — Acknowledged (the recipient has seen the message)
+- **:white_check_mark:** — Completed (the requested action has been fulfilled)
 
 ## File Ownership Rules
 
@@ -47,7 +66,6 @@ All team communication happens through queue files in the `queue/` directory.
 - Communication with external systems and stakeholders
 - Strategic direction and external requirements
 - Project switching via `/switch-project` (ONLY role that can switch projects)
-- `queue/*.queue.md` (own queue and sending to others)
 - During project switching: `projects/*/`, `TASKS.md`, `CHANGEREQUESTS.md`, `CHANGELOG.md`
 
 ### Manager Owns:
@@ -155,5 +173,5 @@ is stored on a dedicated `project/<name>` branch.
 
 - Task IDs: `TASK-NNN` (sequential)
 - Change Request IDs: `CR-NNN` (sequential)
-- Queue Item IDs: `Q-YYYYMMDD-NNN`
+- Queue Item IDs: Slack message timestamps (e.g., `1709337600.123456`)
 - Timestamps: ISO 8601 format (UTC)

@@ -49,18 +49,12 @@ $ARGUMENTS
 
 6. Write the updated `CHANGEREQUESTS.md`.
 
-7. Send a queue notification to `architect`:
-   - Type: `task_assignment`
-   - Priority: matches CR priority
-   - Subject: `New CR: CR-NNN - <title>`
-   - Message: Include the full CR description and requirements, and ask the Architect to design the architecture and create implementation tasks.
+7. **Notify via Slack queue**:
+   - To architect: `python hooks/slack_queue.py post architect manager "New CR: CR-NNN - <title>" "<description and requirements>" --type=task_assignment --priority=<priority> --project=<project>`
+   - Broadcast: `python hooks/slack_queue.py broadcast cr_created "CR-NNN: <title>" "<description summary>" --project=<project>`
+   - If delivery fails, warn but continue.
 
-8. **Slack Notification** (non-blocking — failures must not affect this command):
-   - Run: `python hooks/slack_notifier.py broadcast cr_created "CR-NNN: <title>" "<description summary>"`
-   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
-   - Do not alter the command's success/failure outcome based on Slack result
-
-9. Display confirmation:
+8. Display confirmation:
    ```
    Change Request CR-NNN created.
    Notification sent to Architect for design.

@@ -20,8 +20,8 @@ $ARGUMENTS
    If role is not `owner`, DENY and explain only Owner can switch projects.
 
 2. **Parse Arguments**:
-   - If `--list`: skip to step 11 (list available projects)
-   - If `--status`: skip to step 12 (show current project status)
+   - If `--list`: skip to step 10 (list available projects)
+   - If `--status`: skip to step 11 (show current project status)
    - Otherwise: the argument is the target project name
 
 3. **Validate Target Project Name**:
@@ -119,30 +119,12 @@ $ARGUMENTS
         ### Fixed
         ### Removed
         ```
-   e. **Reset ALL queue files** to empty state. For each role queue (`queue/<role>.queue.md`), overwrite with:
-      ```
-      # <Role> Work Queue
-
-      <!-- QUEUE_VERSION: 1.0 -->
-      <!-- LAST_UPDATED: <current-timestamp> -->
-      <!-- UNREAD_COUNT: 0 -->
-
-      ## Pending Items
-      <!-- No pending items -->
-
-      ## Acknowledged Items
-      <!-- No acknowledged items -->
-
-      ## Completed Items
-      <!-- No completed items -->
-      ```
-      Do this for all 7 roles: owner, manager, architect, developer, integrator, devop, production_engineer
-   f. **Update session state**: Write `hooks/session_state.json` with `"project": "<target-project>"`, keep current role and session_start, keep `"initialized": true`
-   g. **Commit the new project**:
+   e. **Update session state**: Write `hooks/session_state.json` with `"project": "<target-project>"`, keep current role and session_start, keep `"initialized": true`
+   f. **Commit the new project**:
       - `git add -A`
       - `git commit -m "Initialize project: <target-project>"`
-   h. **Create the project branch**: `git branch -f project/<target-project>`
-   i. Go to step 8
+   g. **Create the project branch**: `git branch -f project/<target-project>`
+   h. Go to step 8
 
 8. **Post-Switch Summary**:
    Display:
@@ -163,37 +145,14 @@ $ARGUMENTS
    ══════════════════════════════════════
    ```
 
-9. **Notify All Roles**:
-   Send a queue notification to EACH of the following roles: `manager`, `architect`, `developer`, `integrator`, `devop`, `production_engineer`.
-   For each, add an entry to their `queue/<role>.queue.md` file:
-   - Generate queue item ID: `Q-YYYYMMDD-NNN` (find highest existing ID for today, increment)
-   - Entry format:
-     ```markdown
-     ### [Q-YYYYMMDD-NNN] Project switched to <target-project>
-     - **From**: owner
-     - **Timestamp**: <current ISO-8601 UTC timestamp>
-     - **Type**: info
-     - **Priority**: critical
-     - **Status**: unread
-     - **Project**: <target-project>
-     - **Subject**: Project switched to <target-project>
-     - **Message**:
-       The Owner has switched the team to project '<target-project>'.
-       All sessions must re-initialize: /init-session <your-role> <target-project>
-       Previous project '<old-project>' is saved and can be restored.
+9. **Notify All Roles via Slack queue**:
+   For each role in [manager, architect, developer, integrator, devop, production_engineer]:
+   - Run: `python hooks/slack_queue.py post <role> owner "Project switched to <target-project>" "The Owner has switched the team to project '<target-project>'. All sessions must re-initialize: /init-session <your-role> <target-project>. Previous project '<old-project>' is saved." --type=info --priority=critical --project=<target-project>`
+   - **Broadcast**:
+     Run: `python hooks/slack_queue.py broadcast project_switch "Project switched to <target-project>" "All sessions must re-initialize: /init-session <role> <target-project>" --project=<target-project>`
+   - If any delivery fails, warn but continue with remaining notifications.
 
-     ---
-     ```
-   - Insert at TOP of "## Pending Items" section
-   - Increment `UNREAD_COUNT` by 1
-   - Update `LAST_UPDATED` timestamp
-
-10. **Slack Notification** (non-blocking — failures must not affect this command):
-    - Run: `python hooks/slack_notifier.py broadcast project_switch "Project switched to <target-project>" "All sessions must re-initialize: /init-session <role> <target-project>"`
-    - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
-    - Do not alter the command's success/failure outcome based on Slack result
-
-11. **List Available Projects** (--list mode):
+10. **List Available Projects** (--list mode):
     a. Run `git branch --list "project/*"` to find all project snapshot branches
     b. Read current project from `hooks/session_state.json`
     c. Display:
@@ -209,7 +168,7 @@ $ARGUMENTS
        ```
     d. If no project branches exist, display: "No saved projects. Current project: <current>. Use /switch-project <name> to switch."
 
-12. **Show Current Project Status** (--status mode):
+11. **Show Current Project Status** (--status mode):
     a. Read `hooks/session_state.json` for current project
     b. Run `git branch --show-current` for current branch
     c. Run `git status --porcelain | wc -l` for uncommitted change count

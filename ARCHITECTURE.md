@@ -10,10 +10,11 @@ This document describes the system architecture for projects managed by this AI 
 ## Team Framework Architecture
 
 ### Communication Layer
-- Markdown-based work queue system (`queue/*.queue.md`)
-- Each role has a dedicated queue file for incoming messages
-- Queue items follow a structured format with IDs, priorities, and types
-- **Slack Notification Layer** (CR-004): real-time mirror of queue events (see below)
+- **Slack Queue System**: All inter-role communication flows through Slack channels
+- Each role has a dedicated `#role-<name>` channel for incoming queue items
+- `#ai-team` channel for broadcasts (task events, CRs, daily reports, sessions)
+- Queue items use Block Kit formatting with machine-parseable metadata
+- State tracking via emoji reactions: no reaction = unread, :eyes: = acknowledged, :white_check_mark: = completed
 
 ### Enforcement Layer
 - `hooks/role_enforcer.py` - PreToolUse hook that validates operations against role permissions
@@ -32,110 +33,99 @@ This document describes the system architecture for projects managed by this AI 
 
 ---
 
-## Slack Notification Layer (CR-004)
+## Slack Queue System
 
 ### Overview
 
-A non-blocking real-time notification layer on top of the git-based queue system. Markdown queue files remain the **authoritative source of truth** (git-persisted, role-enforced). Slack provides instant message delivery and a unified team activity feed, addressing two gaps in the queue-only model: (1) messages are invisible until committed; (2) no cross-session real-time awareness.
+Slack is the **single source of truth** for all inter-role communication. There are no local queue files. Messages are posted to Slack channels via `hooks/slack_queue.py`, read back via `conversations.history`, and state is tracked via emoji reactions.
 
 ### Architecture Principles
 
-- **Hybrid model**: Queue files = source of truth. Slack = notification mirror only.
-- **Non-blocking**: All Slack calls are fire-and-forget. Failures never propagate to the calling command.
-- **Graceful degradation**: Missing `SLACK_BOT_TOKEN`, missing `slack_sdk`, or API errors all silently no-op. The primary queue operation always completes successfully.
-- **CLI + module dual interface**: `hooks/slack_notifier.py` is invokable as a subprocess from slash command steps and importable as a Python module for tests.
+- **Slack-first**: All queue operations go directly to Slack. No local file intermediary.
+- **Non-blocking**: Slash commands warn on Slack failures but never abort. Primary operations (TASKS.md, git) always complete.
+- **Graceful degradation**: Missing `SLACK_BOT_TOKEN`, missing `slack_sdk`, or API errors all silently no-op.
+- **CLI + module dual interface**: `hooks/slack_queue.py` is invokable as a subprocess from slash commands and importable as a Python module.
+- **Configurable workspace**: Channel names and bot token configurable via environment variables.
 
 ### Workspace Layout
 
 | Channel | Purpose |
 |---------|---------|
-| `#ai-team` | Broadcast: task status changes, CR summaries, daily reports, session announcements |
-| `#role-owner` | Queue message delivery for Owner |
-| `#role-manager` | Queue message delivery for Manager |
-| `#role-architect` | Queue message delivery for Architect |
-| `#role-developer` | Queue message delivery for Developer |
-| `#role-integrator` | Queue message delivery for Integrator |
-| `#role-devop` | Queue message delivery for DevOp |
-| `#role-production-engineer` | Queue message delivery for Production Engineer |
+| `#ai-team` | Broadcasts: task events, CR summaries, daily reports, session announcements |
+| `#role-owner` | Queue items for Owner |
+| `#role-manager` | Queue items for Manager |
+| `#role-architect` | Queue items for Architect |
+| `#role-developer` | Queue items for Developer |
+| `#role-integrator` | Queue items for Integrator |
+| `#role-devop` | Queue items for DevOp |
+| `#role-production-engineer` | Queue items for Production Engineer |
 
-### Component: `hooks/slack_notifier.py`
+### Component: `hooks/slack_queue.py`
 
-**Responsibilities**: Wraps `slack_sdk.WebClient`; resolves event types to channel + formatted message; provides CLI interface for injection from slash command markdown steps.
+**Responsibilities**: Full queue engine — write, read, and state management for all inter-role communication via Slack.
 
-**Public Python interface**:
+**Write API**:
 ```python
-def notify_role_message(from_role: str, to_role: str, subject: str, message: str) -> bool
-    """Post a queue message notification to the recipient's #role-<name> channel."""
+def post_queue_item(to_role, from_role, subject, message,
+                    item_type="info", priority="medium",
+                    project="", task_id="") -> Optional[str]
+    """Post a queue item to #role-<to_role>. Returns message timestamp or None."""
 
-def notify_task_event(task_id: str, event: str, actor_role: str, project: str, details: str = "") -> bool
-    """Post a task status event to #ai-team (update, approval, review submission)."""
-
-def notify_broadcast(event_type: str, subject: str, body: str) -> bool
-    """Post a general broadcast to #ai-team (CR creation, daily report, session start)."""
+def post_broadcast(event_type, subject, body, project="") -> Optional[str]
+    """Post a broadcast to #ai-team. Returns message timestamp or None."""
 ```
 
-All functions return `True` on success, `False` on any failure (including silent no-ops). They never raise exceptions.
+**Read API**:
+```python
+def get_unread_items(role, limit=50) -> List[dict]
+    """Fetch messages with no reaction from #role-<role>."""
 
-**CLI interface** (used by slash command injection steps):
+def get_all_items(role, limit=100) -> List[dict]
+    """Fetch all messages with parsed metadata and status."""
+
+def count_unread(role) -> int
+    """Count messages with no reaction in #role-<role>."""
 ```
-python hooks/slack_notifier.py role_message <from_role> <to_role> <subject> <message>
-python hooks/slack_notifier.py task_event   <task_id> <event> <actor_role> <project> [details]
-python hooks/slack_notifier.py broadcast    <event_type> <subject> <body>
+
+**State API**:
+```python
+def acknowledge_item(role, message_ts) -> bool
+    """Add :eyes: reaction to mark as acknowledged."""
+
+def complete_item(role, message_ts) -> bool
+    """Add :white_check_mark: reaction to mark as completed."""
 ```
-Exit code is always 0 (including failures), so slash commands never abort due to Slack errors.
+
+**CLI interface**:
+```
+python hooks/slack_queue.py post <to> <from> <subject> <msg> [--type=X] [--priority=X] [--project=X] [--task-id=X]
+python hooks/slack_queue.py broadcast <event_type> <subject> <body> [--project=X]
+python hooks/slack_queue.py read <role> [--unread-only] [--limit=N]
+python hooks/slack_queue.py count <role>
+python hooks/slack_queue.py ack <role> <message_ts>
+python hooks/slack_queue.py complete <role> <message_ts>
+```
+Exit code is always 0 (including failures).
 
 **Environment variables**:
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `SLACK_BOT_TOKEN` | Yes (to enable) | — | Slack Bot OAuth token (`xoxb-...`). Absent = all calls silently no-op. |
-| `SLACK_AI_TEAM_CHANNEL` | No | `ai-team` | Override for `#ai-team` channel name (without `#`) |
-| `SLACK_ROLE_<ROLE_UPPER>` | No | `role-<role>` | Per-role channel override. E.g., `SLACK_ROLE_PRODUCTION_ENGINEER=role-pe` |
+| `SLACK_AI_TEAM_CHANNEL` | No | `ai-team` | Override for `#ai-team` channel name |
+| `SLACK_ROLE_<ROLE_UPPER>` | No | `role-<role>` | Per-role channel override |
 
-**Required Bot OAuth scopes**: `chat:write`, `chat:write.public`
+**Required Bot OAuth scopes**: `channels:history`, `channels:manage`, `channels:read`, `channels:join`, `chat:write`, `chat:write.public`, `reactions:read`, `reactions:write`, `pins:read`, `pins:write`
 
-**Error handling hierarchy**:
-```
-1. SLACK_BOT_TOKEN not set    → return False, exit 0  (completely silent)
-2. `slack_sdk` not installed  → return False, exit 0  (completely silent)
-3. Slack API error            → log warning to stderr, return False, exit 0
-4. Unexpected exception       → log warning to stderr, return False, exit 0
-```
+**State machine** (emoji reactions):
 
-**Message formatting**: Uses Slack Block Kit with a header block and markdown body section for readability. Falls back to plain text if block construction fails.
+| State | Reaction | Transition |
+|-------|----------|------------|
+| Unread | _(none)_ | Initial state after `post_queue_item` |
+| Acknowledged | :eyes: | `/check-queue` calls `acknowledge_item()` |
+| Completed | :white_check_mark: | Task completion calls `complete_item()` |
 
-**Multi-project requirement**: Every Slack notification — regardless of function — **must display the active project name** prominently (e.g., as a Block Kit context element: `[project: global]`). This is critical because the team switches projects sequentially; Slack recipients must know which project triggered each event without having to check `session_state.json`.
-
-**Project switch notification (IP-5)**: `/switch-project` must call `notify_broadcast("project_switch", ...)` to post to `#ai-team`. This is non-optional because all sessions must re-initialize after a switch — Slack is the real-time signal that triggers this across all open terminals.
-
-### Hook Injection Pattern
-
-Each relevant slash command receives a new numbered step inserted **after all primary work completes but before the final confirmation display**. The step template:
-
-```markdown
-N. **Slack Notification** (non-blocking — failures must not affect this command):
-   - Determine the event args from context gathered in previous steps
-   - Run: `python hooks/slack_notifier.py <event_type> <args>`
-   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
-   - Do not alter the command's success/failure outcome based on Slack result
-```
-
-This pattern keeps the injection minimal and self-documenting within each command's markdown.
-
-### Integration Points by Phase
-
-| Phase | IP | Command | Event Type | Target Channel |
-|-------|----|---------|------------|----------------|
-| 1 | IP-1 | `/send-message` | `role_message` | `#role-<recipient>` |
-| 1 | IP-2 | `/update-task` | `task_event` | `#ai-team` |
-| 1 | IP-2 | `/approve-task` | `task_event` | `#ai-team` |
-| 1 | IP-2 | `/submit-for-review` | `task_event` | `#ai-team` |
-| 2 | IP-3 | `/create-cr` | `broadcast` | `#ai-team` |
-| 2 | IP-3 | `/daily-report` | `broadcast` | `#ai-team` |
-| 3 (opt) | IP-4 | `/init-session` | `broadcast` | `#ai-team` |
-| 1 | IP-5 | `/switch-project` | `broadcast` | `#ai-team` |
-
-**IP-5 rationale**: Project switches require all active sessions to re-initialize. Slack is the fastest cross-session alert mechanism. This is Phase 1 (not optional) because project switches without real-time notification create split-brain states where different sessions operate on different projects.
+**Message format**: Block Kit with header (subject), section (body), and context block containing machine-parseable metadata: `[project: X] [type: Y] [priority: Z] [task: W] [from: V]`.
 
 ### Data Flow
 
@@ -143,38 +133,26 @@ This pattern keeps the injection minimal and self-documenting within each comman
 Slash Command Execution
         │
         ▼
-  Primary Work Done
-  (queue write, TASKS.md update, etc.)
+  Primary Work Done (TASKS.md update, git ops, etc.)
         │
         ▼
-  Slack Step Invoked
-  python hooks/slack_notifier.py <event> <args>
+  Slack Queue Call
+  python hooks/slack_queue.py post/broadcast <args>
         │
-        ├─[SLACK_BOT_TOKEN absent]──→ silent no-op ──→ exit 0
-        │
-        ├─[slack_sdk missing]───────→ silent no-op ──→ exit 0
-        │
-        ├─[API call success]────────→ message posted → exit 0
-        │
-        └─[API call failure]────────→ stderr warning → exit 0
-                                         (command continues normally)
+        ├─[SLACK_BOT_TOKEN absent]──→ silent no-op, warn user
+        ├─[slack_sdk missing]───────→ silent no-op, warn user
+        ├─[API call success]────────→ message posted to Slack
+        └─[API call failure]────────→ stderr warning, command continues
         │
         ▼
   Command Confirmation Displayed
 ```
 
-### Implementation Tasks
+### Workspace Portability
 
-| Task | Role | Priority | Description |
-|------|------|----------|-------------|
-| TASK-001 | DevOp | high | Create Slack App, configure Bot OAuth scopes, create 8 channels |
-| TASK-002 | DevOp | medium | Document Slack setup in `docs/slack_setup.md`, configure env vars |
-| TASK-003 | Developer | high | Implement `hooks/slack_notifier.py` (CLI + module, graceful degradation) |
-| TASK-004 | Developer | high | Inject Phase 1 Slack hooks into 4 slash commands (IP-1, IP-2) |
-| TASK-005 | Developer | medium | Inject Phase 2 Slack hooks into 2 slash commands (IP-3) |
-| TASK-006 | Integrator | high | Unit tests for `slack_notifier.py` with mocked `slack_sdk` |
-
-**Dependencies**: TASK-003 → {TASK-004, TASK-005, TASK-006}. TASK-001 → TASK-002. TASK-003 can proceed in parallel with TASK-001/002 using mocked token.
+- **Bootstrap**: `scripts/bootstrap_slack.py` — creates all 8 channels, sets topics, joins bot, pins welcome messages. Supports `--prefix` and `--dry-run` flags.
+- **Export**: `scripts/export_slack_config.py` — exports channel list as JSON for replication
+- **App Manifest**: `docs/slack_app_manifest.yml` — template for creating the Slack App with all required scopes
 
 ---
 

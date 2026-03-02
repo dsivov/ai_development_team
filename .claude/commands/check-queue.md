@@ -12,15 +12,17 @@ description: Check your incoming message queue
 1. Read `hooks/session_state.json` to determine current role and project.
    If no session is initialized, tell the user to run `/init-session <role> <project>` first.
 
-2. Read the role's queue file at `queue/<role>.queue.md`.
+2. **Read unread queue items from Slack**:
+   - Run: `python hooks/slack_queue.py read <role> --unread-only --limit=50`
+   - This fetches messages from `#role-<role>` that have no emoji reactions
+   - Parse the JSON output (list of queue items with ts, subject, message, from_role, type, priority, project, task_id, timestamp)
 
-3. Parse all items in the "## Pending Items" section. For each item, extract:
-   - Queue ID (e.g., `Q-20260228-001`)
+3. Parse the returned items. For each item, extract:
+   - Message timestamp (ts) — this is the unique ID
    - From (sender role)
-   - Timestamp
+   - Timestamp (ISO-8601)
    - Type
    - Priority
-   - Status (unread / acknowledged)
    - Subject
    - Brief message preview
 
@@ -29,10 +31,10 @@ description: Check your incoming message queue
    ═══ Queue for <role> ═══
    Unread: X items
 
-   [CRITICAL] Q-YYYYMMDD-NNN from <role>: <subject> (<time ago>)
-   [HIGH]     Q-YYYYMMDD-NNN from <role>: <subject> (<time ago>)
-   [MEDIUM]   Q-YYYYMMDD-NNN from <role>: <subject> (<time ago>)
-   [LOW]      Q-YYYYMMDD-NNN from <role>: <subject> (<time ago>)
+   [CRITICAL] from <role>: <subject> (<time ago>)
+   [HIGH]     from <role>: <subject> (<time ago>)
+   [MEDIUM]   from <role>: <subject> (<time ago>)
+   [LOW]      from <role>: <subject> (<time ago>)
 
    Use /get-tasks to see your task list.
    ════════════════════════
@@ -40,4 +42,11 @@ description: Check your incoming message queue
 
 5. If there are unread items, show their full message content.
 
-6. After displaying, mark all previously `unread` items as `acknowledged` by updating their status in the queue file. Update the `LAST_UPDATED` and `UNREAD_COUNT` comments.
+6. After displaying, acknowledge all unread items:
+   For each unread item:
+   - Run: `python hooks/slack_queue.py ack <role> <ts>`
+   - This adds :eyes: reaction to the message in Slack
+
+7. Display acknowledgment confirmation:
+   - If there were unread items: "Acknowledged X items."
+   - If no unread items: "No new messages."

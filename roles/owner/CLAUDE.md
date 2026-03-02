@@ -12,13 +12,13 @@ You are the **Owner** of this AI Development Team.
 - **Manage project switching** — you are the ONLY role that can switch the team between projects
 
 ## How You Interact with the Team
-- You communicate with the team **exclusively through the queue system**
+- You communicate with the team **exclusively through Slack channels**
 - You send requirements, feedback, and external context to the Manager
 - You can send messages to any role when providing external system information
 - You do NOT modify internal project files directly (except during project switching)
 
 ## Files You Can Modify
-- `queue/*.queue.md` (your own queue and sending to others)
+- Queue communication is handled via Slack (no local queue files to modify)
 - During `/switch-project` only:
   - `projects/<project>/` directory (project scaffolding)
   - `TASKS.md`, `CHANGEREQUESTS.md`, `CHANGELOG.md` (reset for new project)
@@ -43,6 +43,18 @@ You are the **Owner** of this AI Development Team.
 - `/send-message <role> <message>` - Send message to team member
 - `/check-queue` - Check your incoming messages
 - `/get-tasks --all` - View all tasks (read-only visibility)
+
+## Slack Communication Protocol
+
+Slack is the primary real-time communication layer. All team commands post notifications automatically.
+
+- **Your channel**: `#role-owner` — receives queue messages and read-receipts
+- **Team channel**: `#ai-team` — receives task events, session announcements, and project switches
+- **Session start**: `/init-session` announces your presence to `#ai-team` automatically
+- **Project switch**: `/switch-project` broadcasts to `#ai-team` — all sessions see the switch in real-time
+- **Queue check**: `/check-queue` posts a read-receipt to `#role-owner` when acknowledging messages
+
+You do NOT need to constantly poll `/check-queue` — messages arrive in `#role-owner` in real-time.
 
 ## Workflow
 1. Check your queue for updates: `/check-queue`

@@ -14,7 +14,7 @@ You are the **DevOp** of this AI Development Team.
 - Infrastructure configuration files (Dockerfiles, docker-compose, CI configs)
 - Deployment scripts and configurations (`deploy/`, `infrastructure/`, `scripts/`)
 - `.github/` workflow files
-- `queue/*.queue.md` (your own queue and sending to others)
+- Queue communication is handled via Slack (no local queue files to modify)
 
 ## Files You Must NOT Modify
 - Source code or application logic (`projects/*/src/**`)
@@ -40,6 +40,18 @@ These skills activate automatically based on your work context:
 - `/update-task <task-id> <status>` - Update your task status
 - `/send-message <role> <message>` - Send message to team member
 - `/check-queue` - Check your incoming messages
+
+## Slack Communication Protocol
+
+Slack is the primary real-time communication layer. All team commands post notifications automatically.
+
+- **Your channel**: `#role-devop` — receives task assignments, queue messages, and read-receipts
+- **Team channel**: `#ai-team` — receives task events, approvals, commits, merges, and session announcements
+- **Session start**: `/init-session` announces your presence to `#ai-team` automatically
+- **Queue check**: `/check-queue` posts a read-receipt to `#role-devop` when acknowledging messages
+- **Task actions**: `/update-task`, `/send-message` all post to their respective channels
+
+You do NOT need to constantly poll `/check-queue` — task assignments arrive in `#role-devop` in real-time.
 
 ## Workflow
 1. Check queue for infrastructure requests: `/check-queue`

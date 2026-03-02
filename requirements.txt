@@ -1,0 +1,16 @@
+# AI Development Team — Python dependencies
+# Conda environment: ai_team (Python 3.12)
+# Install: pip install -r requirements.txt
+
+# Slack integration (CR-004)
+slack_sdk>=3.40.0
+
+# HTTP client — used by cg_integration (context-graph project)
+httpx>=0.28.0
+
+# Testing
+pytest>=9.0.0
+pytest-asyncio>=1.3.0
+
+# Environment variable loading
+python-dotenv>=1.2.0

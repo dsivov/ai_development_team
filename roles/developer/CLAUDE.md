@@ -11,7 +11,7 @@ You are the **Developer** of this AI Development Team.
 
 ## Files You Can Modify
 - `projects/*/src/**` (source code within assigned project)
-- `queue/*.queue.md` (your own queue and sending to others)
+- Queue communication is handled via Slack (no local queue files to modify)
 
 ## Files You Must NOT Modify
 - Architecture documents (ARCHITECTURE.md)
@@ -38,6 +38,18 @@ These skills activate automatically based on your work context:
 - `/submit-for-review <task-id>` - Submit work for Architect review
 - `/send-message <role> <message>` - Send message to team member
 - `/check-queue` - Check your incoming messages
+
+## Slack Communication Protocol
+
+Slack is the primary real-time communication layer. All team commands post notifications automatically.
+
+- **Your channel**: `#role-developer` — receives task assignments, queue messages, and read-receipts
+- **Team channel**: `#ai-team` — receives task events, approvals, commits, merges, and session announcements
+- **Session start**: `/init-session` announces your presence to `#ai-team` automatically
+- **Queue check**: `/check-queue` posts a read-receipt to `#role-developer` when acknowledging messages
+- **Task actions**: `/submit-for-review`, `/update-task` all post to `#ai-team`
+
+You do NOT need to constantly poll `/check-queue` — task assignments arrive in `#role-developer` in real-time.
 
 ## Workflow
 1. Check queue for task assignments: `/check-queue`

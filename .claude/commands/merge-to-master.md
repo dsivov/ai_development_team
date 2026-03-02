@@ -78,12 +78,13 @@ $ARGUMENTS
    - `git push origin main`
 
 9. After successful merge:
-   - Send queue notifications to ALL roles:
-     - Type: `info`
-     - Priority: `high`
-     - Subject: `Merged <source-branch> into main`
-     - Message: Include commit count, risk level, and summary of changes
+   - **Notify all roles via Slack queue**:
+     For each role in [manager, architect, developer, integrator, devop, production_engineer]:
+     Run: `python hooks/slack_queue.py post <role> production_engineer "Merged <source-branch> into main" "Risk: <level> | Commits: <count> | Summary: <changes>" --type=info --priority=high --project=<project>`
+   - **Broadcast**:
+     Run: `python hooks/slack_queue.py broadcast merge_to_main "Merged <source-branch> into main" "Risk: <level> | Commits: <count> | Files: <Y changed>" --project=<project>`
    - Generate a merge report at `reports/MERGE_REPORT_<YYYYMMDD>.md`
+   - If any delivery fails, warn but continue with remaining notifications.
 
 10. Display merge result:
     ```

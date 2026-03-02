@@ -51,3 +51,9 @@ $ARGUMENTS
    ```
 
 8. If no tasks are found, display: "No tasks assigned to <role>. Use /check-queue for new assignments."
+
+9. **Broadcast to Slack** (non-blocking):
+   - Summarize task counts from the filtered results: X pending, Y in_progress, Z in review
+   - Compose a brief status line listing any `in_progress` task IDs and subjects (or "no active tasks" if none)
+   - Run: `python hooks/slack_queue.py broadcast task_status "<role> task board: X pending, Y in_progress, Z in review" "<in_progress: TASK-NNN subject | TASK-MMM subject>" --project=<project>`
+   - If delivery fails, continue silently.

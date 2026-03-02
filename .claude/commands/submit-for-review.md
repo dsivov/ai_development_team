@@ -37,24 +37,13 @@ $ARGUMENTS
    - Files modified (from git diff/status)
    - Brief description of the changes made
 
-9. Send a queue notification to `architect`:
-   - Type: `review_request`
-   - Priority: matches task priority
-   - Subject: `Review request for TASK-NNN: <task subject>`
-   - Message: Include the review summary with files changed and description
+9. **Notify via Slack queue**:
+   - To architect: `python hooks/slack_queue.py post architect <current_role> "Review request: <task-id> — <task subject>" "<review summary with files changed>" --type=review_request --priority=<priority> --project=<project> --task-id=<task-id>`
+   - To manager: `python hooks/slack_queue.py post manager <current_role> "<task-id> submitted for review" "<brief notification>" --type=info --priority=low --project=<project> --task-id=<task-id>`
+   - Broadcast: `python hooks/slack_queue.py broadcast task_event "Task <task-id>: submitted for review" "Actor: <current_role> | Task: <task subject>" --project=<project>`
+   - If delivery fails, warn but continue.
 
-10. Send a queue notification to `manager`:
-    - Type: `info`
-    - Priority: `low`
-    - Subject: `TASK-NNN submitted for review`
-    - Message: Brief notification that the task was submitted
-
-11. **Slack Notification** (non-blocking — failures must not affect this command):
-    - Run: `python hooks/slack_notifier.py task_event <task-id> "submitted for review" <current_role> <project>`
-    - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
-    - Do not alter the command's success/failure outcome based on Slack result
-
-12. Display confirmation:
+10. Display confirmation:
     ```
     Task <task-id> submitted for review.
     Review request sent to Architect.

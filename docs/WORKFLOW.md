@@ -69,9 +69,9 @@ feature/CR-XXX-* ──▶ development ──▶ main
 
 ## Communication Flow
 
-All communication goes through queue files:
+All communication goes through Slack channels:
 ```
-Role A ──▶ queue/<role_b>.queue.md ──▶ Role B reads with /check-queue
+Role A ──▶ #role-<role_b> (via slack_queue.py) ──▶ Role B reads with /check-queue
 ```
 
-Queue files must be committed and pushed for other sessions to see them.
+Messages are delivered in real-time via Slack — no git commit needed for visibility.

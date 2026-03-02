@@ -19,7 +19,7 @@ description: Generate a daily status report (Manager only)
    a. Read `TASKS.md` — count tasks by status and by assigned role
    b. Read `CHANGEREQUESTS.md` — count CRs by status
    c. Run `git log --since="24 hours ago" --oneline` for today's commits
-   d. Read all queue files (`queue/*.queue.md`) — count messages exchanged today
+   d. For Slack message activity: note "See Slack channel histories for detailed message activity"
 
 3. Generate the report file at `reports/DAILY_REPORT_<YYYYMMDD>.md`:
 
@@ -37,7 +37,7 @@ description: Generate a daily status report (Manager only)
      - Done: X
      - Blocked: X
    - Commits Today: X
-   - Queue Messages Today: X
+   - Queue: Slack-based (see #ai-team and #role-* channels for activity)
 
    ## Task Status by Role
    | Role | Pending | In Progress | Review | Done | Blocked |
@@ -63,9 +63,8 @@ description: Generate a daily status report (Manager only)
 
 4. Write the report file.
 
-5. **Slack Notification** (non-blocking — failures must not affect this command):
-   - Run: `python hooks/slack_notifier.py broadcast daily_report "Daily Report <YYYY-MM-DD>" "<summary: X tasks, Y CRs, Z commits>"`
-   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
-   - Do not alter the command's success/failure outcome based on Slack result
+5. **Broadcast to Slack**:
+   - Run: `python hooks/slack_queue.py broadcast daily_report "Daily Report <YYYY-MM-DD>" "<summary: X tasks, Y CRs, Z commits>" --project=<project>`
+   - If delivery fails, warn but continue.
 
 6. Display a summary of the report to the user.

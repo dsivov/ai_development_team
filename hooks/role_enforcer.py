@@ -19,7 +19,6 @@ from pathlib import Path
 ROLE_PERMISSIONS = {
     "owner": {
         "file_patterns_allow": [
-            r"^queue/.*\.queue\.md$",
             r"^hooks/session_state\.json$",
             r"^projects/[^/]+/",
             r"^TASKS\.md$",
@@ -42,7 +41,6 @@ ROLE_PERMISSIONS = {
             r"^projects/[^/]+/TASKS\.md$",
             r"^projects/[^/]+/CHANGEREQUESTS\.md$",
             r"^projects/[^/]+/PROJECT\.md$",
-            r"^queue/.*\.queue\.md$",
             r"^hooks/session_state\.json$",
         ],
         "blocked_commands": [
@@ -56,7 +54,6 @@ ROLE_PERMISSIONS = {
             r"^ARCHITECTURE\.md$",
             r"^projects/[^/]+/ARCHITECTURE\.md$",
             r"^projects/[^/]+/docs/design_.*\.md$",
-            r"^queue/.*\.queue\.md$",
             r"^hooks/session_state\.json$",
         ],
         "blocked_commands": [
@@ -68,7 +65,6 @@ ROLE_PERMISSIONS = {
     "developer": {
         "file_patterns_allow": [
             r"^projects/[^/]+/src/",
-            r"^queue/.*\.queue\.md$",
             r"^hooks/session_state\.json$",
         ],
         "blocked_commands": [
@@ -83,7 +79,6 @@ ROLE_PERMISSIONS = {
             r"^projects/[^/]+/package\.json$",
             r"^projects/[^/]+/requirements\.txt$",
             r"^projects/[^/]+/src/",
-            r"^queue/.*\.queue\.md$",
             r"^hooks/session_state\.json$",
         ],
         "blocked_commands": [
@@ -100,7 +95,6 @@ ROLE_PERMISSIONS = {
             r"^infrastructure/",
             r"^deploy/",
             r"^scripts/",
-            r"^queue/.*\.queue\.md$",
             r"^hooks/session_state\.json$",
         ],
         "blocked_commands": [
@@ -112,7 +106,6 @@ ROLE_PERMISSIONS = {
     "production_engineer": {
         "file_patterns_allow": [
             r"^reports/",
-            r"^queue/.*\.queue\.md$",
             r"^hooks/session_state\.json$",
         ],
         "blocked_commands": [

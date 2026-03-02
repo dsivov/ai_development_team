@@ -47,17 +47,26 @@ $ARGUMENTS
 4. **Load Role Instructions**: Read the role-specific CLAUDE.md file at `roles/<role>/CLAUDE.md`.
    Display the key responsibilities and restrictions to the user.
 
-5. **Show Session Status**:
-   a. Read the role's queue file at `queue/<role>.queue.md`:
-      - Count unread items (items with `Status: unread` in the Pending Items section)
-      - Highlight any `critical` or `high` priority unread items
+5. **Activate Environment**: Run the following two shell commands to set up the Python environment and load credentials for this session:
+   ```bash
+   conda activate ai_team
+   export $(grep -v '^#' /Users/dima_work/ai_development_team/.env | xargs)
+   ```
+   - If `conda` is not on PATH, source it first: `source /Users/dima_work/miniconda3/etc/profile.d/conda.sh`
+   - Display: "Environment: ai_team activated, .env loaded."
+
+6. **Show Session Status**:
+   a. Query Slack for unread queue items:
+      - Run: `python hooks/slack_queue.py count <role>` to get unread count
+      - For priority breakdown, run: `python hooks/slack_queue.py read <role> --unread-only --limit=10`
+      - Count items with priority "critical" or "high" from the output
    b. Read `TASKS.md` and filter for tasks assigned to this role.
       If project is not `global`, also read `projects/<project>/TASKS.md`.
       Count tasks by status (pending, in_progress, review, etc.)
    c. Run `git branch --show-current` to show the current branch
    d. Run `git log --oneline -5` to show recent commits
 
-6. **Display Session Summary** in this format:
+7. **Display Session Summary** in this format:
    ```
    ══════════════════════════════════════
     AI Development Team Session Started
@@ -81,6 +90,11 @@ $ARGUMENTS
    ══════════════════════════════════════
    ```
 
-7. **Internalize role rules**: After displaying the summary, follow the role-specific CLAUDE.md instructions for the rest of the session. Respect all permissions and restrictions defined for this role. **Your role is now permanently locked for this entire session. You MUST NOT change roles or re-initialize under any circumstances.**
+8. **Slack Session Announcement** (non-blocking — failures must not prevent session start):
+   - Run: `python hooks/slack_queue.py broadcast session_start "<role> session started" "Role: <role> | Project: <project> | Queue: X unread | Tasks: Y pending, Z in_progress" --project=<project>`
+   - This announces the active session to `#ai-team` so all team members have real-time visibility of who is online
+   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently — the session proceeds regardless
 
-8. **Important**: Only the Owner role can switch the team to a different project using `/switch-project`. If you are NOT the Owner and need to work on a different project, ask the Owner via `/send-message owner <request>`. After a project switch, all sessions must re-initialize.
+9. **Internalize role rules**: After displaying the summary, follow the role-specific CLAUDE.md instructions for the rest of the session. Respect all permissions and restrictions defined for this role. **Your role is now permanently locked for this entire session. You MUST NOT change roles or re-initialize under any circumstances.**
+
+10. **Important**: Only the Owner role can switch the team to a different project using `/switch-project`. If you are NOT the Owner and need to work on a different project, ask the Owner via `/send-message owner <request>`. After a project switch, all sessions must re-initialize.

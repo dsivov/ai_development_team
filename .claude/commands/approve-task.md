@@ -35,16 +35,13 @@ $ARGUMENTS
 
 6. Write the updated `TASKS.md`.
 
-7. Send queue notifications:
-   - To the role listed in "Assigned To": type `info`, message "Your task TASK-NNN has been approved by Manager."
-   - To `integrator`: type `commit_request`, message "Task TASK-NNN approved. Please test and commit the changes."
+7. **Notify via Slack queue**:
+   - To assigned role: `python hooks/slack_queue.py post <assigned_role> manager "Task <task-id> approved" "Your task <task-id> (<task subject>) has been approved by Manager." --type=info --priority=medium --project=<project> --task-id=<task-id>`
+   - To integrator: `python hooks/slack_queue.py post integrator manager "Task <task-id> approved — please test and commit" "Task <task-id> (<task subject>) has been approved. Please test and commit the changes." --type=commit_request --priority=<priority> --project=<project> --task-id=<task-id>`
+   - Broadcast: `python hooks/slack_queue.py broadcast task_event "Task <task-id>: approved" "Approved by Manager | Task: <task subject>" --project=<project>`
+   - If delivery fails, warn but continue.
 
-8. **Slack Notification** (non-blocking — failures must not affect this command):
-   - Run: `python hooks/slack_notifier.py task_event <task-id> approved manager <project>`
-   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
-   - Do not alter the command's success/failure outcome based on Slack result
-
-9. Display confirmation:
+8. Display confirmation:
    ```
    Task <task-id> approved.
    Notifications sent to <assigned_role> and integrator.

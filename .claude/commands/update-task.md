@@ -45,17 +45,18 @@ $ARGUMENTS
 
 6. Write the updated file.
 
-7. **Automatic notifications**:
-   - If status changed to `review`: send a queue message to `architect` with type `review_request`
-   - If status changed to `testing`: send a queue message to `integrator` with type `commit_request`
-   - If status changed to `blocked`: send a queue message to `manager` with type `blocker`
+7. **Automatic Slack queue notifications**:
+   - If status changed to `review`:
+     Run: `python hooks/slack_queue.py post architect <current_role> "Review request: <task-id> — <task subject>" "<task description and changes summary>" --type=review_request --priority=<priority> --project=<project> --task-id=<task-id>`
+   - If status changed to `testing`:
+     Run: `python hooks/slack_queue.py post integrator <current_role> "Testing request: <task-id> — <task subject>" "<task description>" --type=commit_request --priority=<priority> --project=<project> --task-id=<task-id>`
+   - If status changed to `blocked`:
+     Run: `python hooks/slack_queue.py post manager <current_role> "BLOCKER: <task-id> — <task subject>" "<blocker details>" --type=blocker --priority=high --project=<project> --task-id=<task-id>`
+   - Additionally, broadcast the status change:
+     Run: `python hooks/slack_queue.py broadcast task_event "Task <task-id>: <new_status>" "Actor: <current_role> | Task: <task subject>" --project=<project>`
+   - If delivery fails, warn but continue.
 
-8. **Slack Notification** (non-blocking — failures must not affect this command):
-   - Run: `python hooks/slack_notifier.py task_event <task-id> <new_status> <current_role> <project>`
-   - If `SLACK_BOT_TOKEN` is not set or the call fails, continue silently
-   - Do not alter the command's success/failure outcome based on Slack result
-
-9. Display confirmation:
+8. Display confirmation:
    ```
    Task <task-id> updated: <old_status> → <new_status>
    ```
