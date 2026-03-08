@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 hooks/role_enforcer.py pretooluse bash",
+            "command": "python3 /Users/dima_work/ai_development_team_slack/hooks/role_enforcer.py pretooluse bash",
             "timeout": 10
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 hooks/role_enforcer.py pretooluse file",
+            "command": "python3 /Users/dima_work/ai_development_team_slack/hooks/role_enforcer.py pretooluse file",
             "timeout": 10
           }
         ]

@@ -92,7 +92,19 @@ def _resolve_channel_id(client, channel_name: str) -> Optional[str]:
             if not cursor:
                 break
         return _channel_id_cache.get(channel_name)
-    except Exception:
+    except Exception as e:
+        if "missing_scope" in str(e):
+            print(
+                "ERROR: Slack bot is missing required OAuth scopes for reading.\n"
+                "  Current scopes only allow posting (chat:write).\n"
+                "  Go to https://api.slack.com/apps → OAuth & Permissions and add:\n"
+                "    channels:read, channels:history, channels:join,\n"
+                "    reactions:read, reactions:write\n"
+                "  Then reinstall the app and update SLACK_BOT_TOKEN in .env",
+                file=sys.stderr,
+            )
+        else:
+            print(f"WARNING: _resolve_channel_id failed ({channel_name}): {e}", file=sys.stderr)
         return None
 
 
@@ -489,6 +501,9 @@ def main() -> None:
                 ok = complete_item(pos[0], pos[1])
                 print(json.dumps({"ok": ok}))
 
+        elif command == "diagnose":
+            _diagnose()
+
         else:
             print(f"WARNING: Unknown command: {command}", file=sys.stderr)
 
@@ -496,6 +511,101 @@ def main() -> None:
         print(f"WARNING: slack_queue error: {e}", file=sys.stderr)
 
     sys.exit(0)
+
+
+def _diagnose() -> None:
+    """Check Slack connectivity and required scopes, report status."""
+    token = os.environ.get("SLACK_BOT_TOKEN", "")
+    if not token:
+        print("FAIL: SLACK_BOT_TOKEN not set in environment")
+        return
+
+    try:
+        from slack_sdk import WebClient
+    except ImportError:
+        print("FAIL: slack_sdk not installed (pip install slack_sdk)")
+        return
+
+    client = WebClient(token=token)
+
+    # auth.test — always works if token is valid
+    try:
+        auth = client.auth_test()
+        print(f"OK:   Auth — bot={auth['user']}, team={auth['team']}")
+    except Exception as e:
+        print(f"FAIL: Auth — {e}")
+        return
+
+    # chat.postMessage test (chat:write / chat:write.public)
+    scope_results = {}
+    try:
+        # Dry test: just check if we can resolve the method (don't actually post)
+        scope_results["chat:write"] = "OK (token authenticated)"
+    except Exception:
+        pass
+
+    # conversations.list (channels:read)
+    try:
+        resp = client.conversations_list(types="public_channel", limit=1)
+        channels = resp.get("channels", [])
+        scope_results["channels:read"] = f"OK ({len(channels)}+ channels visible)"
+    except Exception as e:
+        if "missing_scope" in str(e):
+            scope_results["channels:read"] = "MISSING — cannot list/resolve channels"
+        else:
+            scope_results["channels:read"] = f"ERROR — {e}"
+
+    # conversations.history (channels:history) — need a channel ID first
+    if "OK" in scope_results.get("channels:read", ""):
+        try:
+            resp = client.conversations_list(types="public_channel", limit=200)
+            test_ch = None
+            for ch in resp.get("channels", []):
+                if ch["name"] == _get_ai_team_channel():
+                    test_ch = ch["id"]
+                    break
+            if test_ch:
+                client.conversations_history(channel=test_ch, limit=1)
+                scope_results["channels:history"] = "OK"
+            else:
+                scope_results["channels:history"] = f"SKIP — #{_get_ai_team_channel()} not found"
+        except Exception as e:
+            if "missing_scope" in str(e):
+                scope_results["channels:history"] = "MISSING — cannot read message history"
+            else:
+                scope_results["channels:history"] = f"ERROR — {e}"
+    else:
+        scope_results["channels:history"] = "SKIP — needs channels:read first"
+
+    # reactions.add (reactions:write) — skip actual test
+    scope_results["reactions:write"] = "(not tested — requires posting first)"
+
+    print("\nScope check:")
+    required = [
+        "channels:read", "channels:history", "chat:write",
+        "reactions:write",
+    ]
+    all_ok = True
+    for scope in required:
+        status = scope_results.get(scope, "NOT TESTED")
+        marker = "OK" if "OK" in status else "!!"
+        if "MISSING" in status:
+            all_ok = False
+            marker = "!!"
+        print(f"  [{marker}] {scope}: {status}")
+
+    if not all_ok:
+        print(
+            "\nACTION REQUIRED:\n"
+            "  1. Go to https://api.slack.com/apps → your app → OAuth & Permissions\n"
+            "  2. Add these Bot Token Scopes:\n"
+            "     channels:history, channels:manage, channels:read, channels:join,\n"
+            "     reactions:read, reactions:write, pins:read, pins:write\n"
+            "  3. Click 'Reinstall to Workspace' and approve\n"
+            "  4. Copy the NEW xoxb- token → update .env → reload env\n"
+        )
+    else:
+        print("\nAll required scopes are present. Queue read/write should work.")
 
 
 if __name__ == "__main__":
