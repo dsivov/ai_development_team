@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Development Team × Context Graph — Docs</title>
+<meta name="description" content="Running the AI Development Team on Context Graph — an optional, decision-aware management layer for a multi-agent Claude Code dev team.">
+<style>
+:root{--bg:#0f1117;--panel:#1b1f2a;--panel2:#222736;--ink:#e7ebf3;--ink-soft:#aab3c5;--ink-faint:#7b8499;--line:#2c3346;--line-soft:#232a3a;--a:#5b8def;--b:#19b89a;--c:#f0a73c;--ctrl:#a974f0;--shadow:0 10px 30px rgba(0,0,0,.35);--radius:14px;--maxw:1040px;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 82% -10%,rgba(91,141,239,.1),transparent 60%),radial-gradient(900px 520px at -12% 6%,rgba(169,116,240,.09),transparent 55%),var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}code,.mono{font-family:var(--mono)}
+.hero{padding:78px 22px 30px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(91,141,239,.07),transparent)}
+.hero-inner{max-width:var(--maxw);margin:0 auto}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--ink-faint);font-weight:700}
+.hero h1{font-size:clamp(32px,5.5vw,54px);line-height:1.03;margin:.28em 0 .2em;background:linear-gradient(92deg,#cfe0ff,#cdb1f7 55%,#8fd9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(17px,2.2vw,21px);color:var(--ink-soft);max-width:740px}
+.lede code{color:#8fd9c9;font-size:.92em}
+.byline{margin-top:14px;color:var(--ink-faint);font-size:13.5px}.byline a{color:var(--ink-soft)}
+.hero-tags{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.tag{border:1px solid var(--line);background:var(--panel);color:var(--ink-soft);padding:5px 11px;border-radius:999px;font-size:12.5px}.tag b{color:var(--ink)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:40px 22px 90px}
+section{margin:0 0 44px}
+.kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--b);font-weight:700;margin-bottom:4px}
+h2{font-size:clamp(21px,3vw,27px);margin:0 0 4px}
+.sec-sub{color:var(--ink-faint);font-size:14.5px;margin:0 0 18px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:820px){.g2{grid-template-columns:1fr}}
+.doc{display:block;position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 20px 24px;box-shadow:var(--shadow);transition:transform .16s,border-color .16s,background .16s}
+.doc::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--a)}
+.doc.b::before{background:var(--b)}.doc.c::before{background:var(--c)}.doc.ctrl::before{background:var(--ctrl)}
+.doc:hover{transform:translateY(-3px);background:var(--panel2);text-decoration:none}
+.doc .eyebrow-sm{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:700}
+.doc h3{margin:6px 0 6px;font-size:20px;color:var(--ink)}.doc .arrow{color:var(--a)}.doc.b h3 .arrow{color:var(--b)}.doc.c h3 .arrow{color:var(--c)}.doc.ctrl h3 .arrow{color:var(--ctrl)}
+.doc p{margin:0;color:var(--ink-soft);font-size:14.5px;line-height:1.55}.doc.big h3{font-size:23px}
+.callout{border-radius:12px;padding:14px 16px;border:1px solid rgba(169,116,240,.5);background:rgba(169,116,240,.08);margin:8px 0}
+.callout .clabel{font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;color:#cdb1f7}
+.footer{max-width:var(--maxw);margin:0 auto;padding:26px 22px 70px;color:var(--ink-faint);font-size:13.5px;border-top:1px solid var(--line)}.footer a{color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Documentation</div>
+    <h1>AI Development Team × Context Graph</h1>
+    <p class="lede">A multi-agent Claude Code dev team — six roles coordinating through markdown in git — with an
+      <b>optional</b> Context Graph layer that turns the methodology into a queryable, audited, decision-aware graph.
+      Turn it on with <code>cg/config.json</code>; leave it off and nothing changes.</p>
+    <div class="byline">
+      <a href="https://github.com/dsivov/ai_development_team" target="_blank" rel="noopener">ai_development_team</a> ×
+      <a href="https://github.com/dsivov/Context_Graph" target="_blank" rel="noopener">Context Graph</a> ·
+      supported by <a href="https://www.sellence.com/" target="_blank" rel="noopener">Sellence</a></div>
+    <div class="hero-tags">
+      <span class="tag"><b>6</b> roles → RBAC</span>
+      <span class="tag">workflow → <b>governed actions</b></span>
+      <span class="tag">task states → <b>lifecycle</b></span>
+      <span class="tag"><b>opt-in</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section>
+    <div class="kicker">Start here</div>
+    <h2>Context Graph in practice</h2>
+    <p class="sec-sub">The narrative demonstration, and the integration internals.</p>
+    <div class="grid g2">
+      <a class="doc ctrl big" href="BLOG_CG_IN_PRACTICE.html">
+        <div class="eyebrow-sm">Illustrated blog post</div>
+        <h3>From Markdown Queues to a Decision Graph <span class="arrow">→</span></h3>
+        <p>What happens when the file-based team runs on Context Graph: roles become RBAC, the workflow becomes governed
+          actions, task states become an enforced machine — with diagrams and real manifests.</p>
+      </a>
+      <a class="doc b big" href="CG_INTEGRATION.html">
+        <div class="eyebrow-sm">Integration internals</div>
+        <h3>How the integration works <span class="arrow">→</span></h3>
+        <p>The five layers, the tailored preset, the setup flow, and the file map — everything under <code>cg/</code>
+          and how it maps the team's concepts onto Context Graph.</p>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">Guides</div>
+    <h2>Set it up</h2>
+    <p class="sec-sub">From nothing to a team running on the graph — and back.</p>
+    <div class="grid g2">
+      <a class="doc" href="../CONTEXT_GRAPH.md">
+        <div class="eyebrow-sm">Setup &amp; usage</div>
+        <h3>docs/CONTEXT_GRAPH.md <span class="arrow">→</span></h3>
+        <p>From scratch: start a server, onboard the workspace, wire MCP, flip the switch. And how to turn it off.</p>
+      </a>
+      <a class="doc c" href="https://github.com/dsivov/ai_development_team/tree/main/cg" target="_blank" rel="noopener">
+        <div class="eyebrow-sm">The kit</div>
+        <h3>cg/ — the integration <span class="arrow">→</span></h3>
+        <p>The config switch, the tailored preset (ontology, rules, actions, RBAC, lifecycle), and the MCP wiring.</p>
+      </a>
+    </div>
+  </section>
+
+  <div class="callout">
+    <div class="clabel">Optional by design</div>
+    With <code>cg/config.json</code> → <code>"enabled": false</code> (the default) the team runs on markdown exactly as
+    before. Context Graph is an enhancement layer you opt into — a decision-aware management system, not a rewrite.
+  </div>
+</div>
+
+<footer class="footer">
+  Docs for running the <a href="https://github.com/dsivov/ai_development_team" target="_blank" rel="noopener">AI
+  Development Team</a> on <a href="https://github.com/dsivov/Context_Graph" target="_blank" rel="noopener">Context
+  Graph</a>. Supported by <a href="https://www.sellence.com/" target="_blank" rel="noopener">Sellence</a>.
+</footer>
+</body>
+</html>

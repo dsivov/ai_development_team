@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Markdown Queues to a Decision Graph — an AI Dev Team on Context Graph</title>
+<style>
+:root{
+  --bg:#0f1117; --bg2:#161922; --panel:#1b1f2a; --panel2:#222736;
+  --ink:#e7ebf3; --ink-soft:#aab3c5; --ink-faint:#7b8499;
+  --line:#2c3346; --line-soft:#232a3a;
+  --a:#5b8def; --b:#19b89a; --c:#f0a73c; --ctrl:#a974f0; --danger:#ef5b6e; --ok:#3ecf8e;
+  --shadow:0 10px 30px rgba(0,0,0,.35); --radius:14px; --maxw:1140px;
+  --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+    radial-gradient(1100px 600px at 82% -10%, rgba(91,141,239,.11), transparent 60%),
+    radial-gradient(900px 520px at -10% 8%, rgba(169,116,240,.08), transparent 55%),
+    var(--bg);
+  color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;}
+a{color:var(--a);text-decoration:none} a:hover{text-decoration:underline}
+code,pre,.mono{font-family:var(--mono)}
+svg{max-width:100%;height:auto}
+.hero{padding:70px 22px 34px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(91,141,239,.08),transparent)}
+.hero-inner{max-width:880px;margin:0 auto}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--ink-faint);font-weight:700}
+.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.05;margin:.3em 0 .25em;
+  background:linear-gradient(92deg,#cfe0ff,#cdb1f7 55%,#8fd9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(17px,2.2vw,21px);color:var(--ink-soft)}
+.byline{margin-top:14px;color:var(--ink-faint);font-size:13.5px}.byline a{color:var(--ink-soft)}
+.hero-tags{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.tag{border:1px solid var(--line);background:var(--panel);color:var(--ink-soft);padding:5px 11px;border-radius:999px;font-size:12.5px}
+.tag b{color:var(--ink)}
+.layout{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:230px 1fr;gap:40px;padding:30px 22px 90px}
+nav.toc{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:14px}
+nav.toc .tl-title{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin:4px 6px 10px}
+nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+nav.toc li{counter-increment:toc}
+nav.toc a{display:flex;gap:8px;padding:6px 8px;border-radius:8px;color:var(--ink-soft);font-size:13.5px;line-height:1.3}
+nav.toc a::before{content:counter(toc,decimal-leading-zero);color:var(--ink-faint);font-family:var(--mono);font-size:11px}
+nav.toc a:hover{background:var(--panel2);text-decoration:none;color:var(--ink)}
+nav.toc a.active{background:linear-gradient(90deg,rgba(91,141,239,.2),transparent);color:#fff;border-left:2px solid var(--a)}
+main{min-width:0;max-width:760px}
+article section{margin:0 0 52px;scroll-margin-top:20px}
+h2{font-size:clamp(23px,3.2vw,31px);margin:0 0 6px;line-height:1.15}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--a);font-weight:700;margin-bottom:6px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:.7em 0}.lead-p{font-size:19px;color:var(--ink)}.small{font-size:14px;color:var(--ink-faint)}
+.pull{font-size:22px;line-height:1.4;color:#d9e2f2;border-left:3px solid var(--a);padding:6px 0 6px 18px;margin:22px 0;font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav.toc{display:none}.g2,.g3{grid-template-columns:1fr}main{max-width:none}}
+.callout{border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:var(--panel2);margin:18px 0}
+.callout .clabel{font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.callout.info{border-color:rgba(91,141,239,.5);background:rgba(91,141,239,.08)}.callout.info .clabel{color:#9cc0ff}
+.callout.ok{border-color:rgba(62,207,142,.5);background:rgba(62,207,142,.08)}.callout.ok .clabel{color:#7ee3b4}
+.callout.caveat{border-color:rgba(240,167,60,.5);background:rgba(240,167,60,.08)}.callout.caveat .clabel{color:#ffce86}
+.callout.key{border-color:rgba(169,116,240,.55);background:rgba(169,116,240,.1)}.callout.key .clabel{color:#cdb1f7}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:540px}
+thead th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:12.5px;letter-spacing:.04em;color:var(--ink-soft)}
+td{padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line)}
+.pill.a{background:rgba(91,141,239,.14);color:#9cc0ff;border-color:rgba(91,141,239,.4)}
+.pill.b{background:rgba(25,184,154,.14);color:#7fe3cf;border-color:rgba(25,184,154,.4)}
+.pill.c{background:rgba(240,167,60,.14);color:#ffce86;border-color:rgba(240,167,60,.4)}
+.pill.ctrl{background:rgba(169,116,240,.16);color:#cdb1f7;border-color:rgba(169,116,240,.45)}
+.pill.win{background:rgba(62,207,142,.14);color:#7ee3b4;border-color:rgba(62,207,142,.4)}
+.pill.danger{background:rgba(239,91,110,.14);color:#f6a2ad;border-color:rgba(239,91,110,.4)}
+figure{margin:22px 0}figure .fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+figcaption{color:var(--ink-faint);font-size:13.5px;margin-top:8px}figcaption b{color:var(--ink-soft)}
+pre{background:#0c0e14;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.55}
+pre code{color:#d6deec}.kw{color:#7aa2f7}.str{color:#9ece6a}.num{color:#ff9e64}.cm{color:#5c6685;font-style:italic}.fn{color:#7dcfff}
+hr.soft{border:none;border-top:1px solid var(--line-soft);margin:30px 0}
+.footer{max-width:var(--maxw);margin:0 auto;padding:30px 22px 70px;color:var(--ink-faint);font-size:13.5px;border-top:1px solid var(--line)}
+.footer a{color:var(--ink-soft)}
+.backtotop{position:fixed;right:18px;bottom:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink-soft);border-radius:999px;padding:9px 14px;font-size:13px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
+.backtotop.show{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Context Graph · in practice</div>
+    <h1>From Markdown Queues to a Decision Graph</h1>
+    <p class="lede">The AI Development Team coordinates six Claude roles through markdown files in git. It works — but it
+      can't answer "does this already exist?", it loses the <i>why</i>, and its restriction rules are honor-system
+      warnings. Here's what happens when we point it at <b>Context Graph</b> — as an <i>optional</i> management layer.</p>
+    <div class="byline">A demonstration of Context Graph on a real agentic dev team ·
+      <a href="https://github.com/dsivov/ai_development_team" target="_blank" rel="noopener">ai_development_team</a> ×
+      <a href="https://github.com/dsivov/Context_Graph" target="_blank" rel="noopener">Context Graph</a></div>
+    <div class="hero-tags">
+      <span class="tag"><b>6</b> roles → RBAC</span>
+      <span class="tag">workflow → <b>governed actions</b></span>
+      <span class="tag">task states → <b>lifecycle</b></span>
+      <span class="tag">the <b>why</b>, queryable</span>
+      <span class="tag"><b>opt-in</b>, config-gated</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="tl-title">In this post</div>
+  <ol>
+    <li><a href="#team">The team we started with</a></li>
+    <li><a href="#gap">Three things markdown can't do</a></li>
+    <li><a href="#switch">The switch: a decision layer</a></li>
+    <li><a href="#rbac">Roles become RBAC</a></li>
+    <li><a href="#actions">Workflow becomes governed actions</a></li>
+    <li><a href="#lifecycle">Task states become a machine</a></li>
+    <li><a href="#habits">Query first, record the why</a></li>
+    <li><a href="#onoff">Optional by design</a></li>
+  </ol>
+</nav>
+
+<main>
+<article>
+
+<section id="team">
+  <div class="kicker">The starting point</div>
+  <h2>The team we started with</h2>
+  <p class="lead-p">The AI Development Team is six Claude Code sessions, each a distinct role, coordinating entirely
+  through markdown files committed to git.</p>
+  <p>A <b>Manager</b> opens change requests in <code>CHANGEREQUESTS.md</code>. An <b>Architect</b> designs and creates
+  tasks in <code>TASKS.md</code>. A <b>Developer</b> implements; an <b>Integrator</b> tests and commits; a
+  <b>Production Engineer</b> merges to main. They talk through per-role inboxes — <code>queue/&lt;role&gt;.queue.md</code> —
+  and a Python hook nudges everyone to stay in their lane.</p>
+
+  <figure><div class="fig">
+    <svg viewBox="0 0 720 210" role="img" aria-label="The file-based team">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93a8"/></marker></defs>
+      <style>.t{fill:#e7ebf3;font:13px "Segoe UI";font-weight:600;text-anchor:middle}.s{fill:#aab3c5;font:11px "Segoe UI";text-anchor:middle}.l{stroke:#8a93a8;stroke-width:1.7;fill:none;marker-end:url(#a1)}.bx{rx:9;stroke-width:1}</style>
+      <rect class="bx" x="14" y="80" width="96" height="46" fill="#231a33" stroke="rgba(169,116,240,.5)"/><text class="t" x="62" y="100">Manager</text><text class="s" x="62" y="116">CR</text>
+      <rect class="bx" x="160" y="80" width="96" height="46" fill="#161d33" stroke="rgba(91,141,239,.5)"/><text class="t" x="208" y="100">Architect</text><text class="s" x="208" y="116">design·tasks</text>
+      <rect class="bx" x="306" y="80" width="96" height="46" fill="#173a34" stroke="rgba(25,184,154,.5)"/><text class="t" x="354" y="100">Developer</text><text class="s" x="354" y="116">implement</text>
+      <rect class="bx" x="452" y="80" width="96" height="46" fill="#3a2f17" stroke="rgba(240,167,60,.5)"/><text class="t" x="500" y="100">Integrator</text><text class="s" x="500" y="116">test·commit</text>
+      <rect class="bx" x="598" y="80" width="108" height="46" fill="#1a2236" stroke="rgba(91,141,239,.4)"/><text class="t" x="652" y="100">Prod Eng</text><text class="s" x="652" y="116">merge→main</text>
+      <line class="l" x1="110" y1="103" x2="158" y2="103"/><line class="l" x1="256" y1="103" x2="304" y2="103"/>
+      <line class="l" x1="402" y1="103" x2="450" y2="103"/><line class="l" x1="548" y1="103" x2="596" y2="103"/>
+      <text class="s" x="360" y="30" style="font-weight:700;fill:#7b8499">coordination substrate</text>
+      <rect class="bx" x="150" y="150" width="420" height="40" fill="#12141c" stroke="#2c3346"/>
+      <text class="s" x="360" y="168" style="font-family:var(--mono)">queue/*.queue.md · TASKS.md · CHANGEREQUESTS.md · ARCHITECTURE.md</text>
+      <text class="s" x="360" y="182">committed to git · read with /check-queue</text>
+    </svg>
+    <figcaption><b>Six roles, one substrate: markdown in git.</b> Simple, transparent, versioned — and the source of
+      three real limits.</figcaption>
+  </div></figure>
+</section>
+
+<section id="gap">
+  <div class="kicker">The gap</div>
+  <h2>Three things markdown can't do</h2>
+  <div class="grid g3" style="margin:18px 0">
+    <div class="card"><div class="pill danger">query</div>
+      <p class="small" style="margin-top:10px">"Is there already a module for this?" has no answer but <code>grep</code>
+      and hope. Duplicate work slips through.</p></div>
+    <div class="card"><div class="pill danger">memory</div>
+      <p class="small" style="margin-top:10px">The <i>why</i> behind a choice lives in one commit message, then is gone.
+      Next session re-litigates a settled decision.</p></div>
+    <div class="card"><div class="pill danger">enforcement</div>
+      <p class="small" style="margin-top:10px">"Only the Manager approves", "only Prod Eng merges" are warnings a
+      hurried agent talks itself past.</p></div>
+  </div>
+  <p>None of these is a flaw in the team's design — they're the things a <i>flat file</i> can't do. They're exactly what
+  Context Graph was built for: a decision-aware graph that remembers <i>why</i>, answers <i>what exists</i>, and enforces
+  <i>how</i> the next move is made.</p>
+</section>
+
+<section id="switch">
+  <div class="kicker">The switch</div>
+  <h2>A decision layer over the same team</h2>
+  <p>Turn CG on and the coordination substrate changes: instead of writing to (and re-reading) markdown, each role
+  <b>queries and acts on a shared, decision-aware graph</b>. The roles, the workflow, the restriction rules are
+  unchanged — they're now <i>data the graph enforces</i>.</p>
+
+  <figure><div class="fig">
+    <svg viewBox="0 0 720 250" role="img" aria-label="Before and after">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93a8"/></marker></defs>
+      <style>.t2{fill:#e7ebf3;font:13px "Segoe UI";font-weight:600;text-anchor:middle}.s2{fill:#aab3c5;font:11px "Segoe UI";text-anchor:middle}.l2{stroke:#8a93a8;stroke-width:1.7;fill:none;marker-end:url(#a2)}</style>
+      <text class="s2" x="180" y="20" style="font-weight:700;fill:#7b8499">BEFORE — write &amp; re-read files</text>
+      <circle cx="120" cy="90" r="20" fill="#231a33" stroke="rgba(169,116,240,.5)"/><circle cx="240" cy="90" r="20" fill="#173a34" stroke="rgba(25,184,154,.5)"/>
+      <rect x="70" y="150" width="220" height="34" rx="8" fill="#12141c" stroke="#2c3346"/><text class="s2" x="180" y="171" style="font-family:var(--mono)">*.md in git</text>
+      <line class="l2" x1="120" y1="110" x2="150" y2="148"/><line class="l2" x1="240" y1="110" x2="210" y2="148"/>
+      <line class="l2" x1="150" y1="150" x2="120" y2="112" stroke-dasharray="3 3"/>
+      <line x1="360" y1="30" x2="360" y2="220" stroke="#2c3346" stroke-dasharray="4 4"/>
+      <text class="s2" x="545" y="20" style="font-weight:700;fill:#cdb1f7">AFTER — query &amp; act on the graph</text>
+      <circle cx="470" cy="70" r="18" fill="#231a33" stroke="rgba(169,116,240,.5)"/><circle cx="545" cy="60" r="18" fill="#161d33" stroke="rgba(91,141,239,.5)"/><circle cx="620" cy="70" r="18" fill="#173a34" stroke="rgba(25,184,154,.5)"/>
+      <rect x="452" y="150" width="196" height="52" rx="10" fill="#1a1330" stroke="rgba(169,116,240,.6)"/>
+      <text x="550" y="172" text-anchor="middle" fill="#cdb1f7" style="font:13px 'Segoe UI';font-weight:800">Context Graph</text>
+      <text class="s2" x="550" y="190">CRs · tasks · ADRs · modules · the why</text>
+      <line class="l2" x1="470" y1="88" x2="510" y2="148"/><line class="l2" x1="545" y1="78" x2="548" y2="148"/><line class="l2" x1="620" y1="88" x2="588" y2="148"/>
+      <line class="l2" x1="512" y1="150" x2="474" y2="90" stroke-dasharray="3 3"/>
+    </svg>
+    <figcaption><b>Same team, new substrate.</b> The dashed arrows are reads: on the left you re-parse files; on the
+      right you <code>query_auto(...)</code> a graph that actually knows the answer.</figcaption>
+  </div></figure>
+
+  <div class="callout key"><div class="clabel">◆ Optional, by design</div>
+    CG is opt-in and config-gated (<code>cg/config.json</code>). Off by default, the team runs exactly as before on
+    markdown. This is a demonstration of the <i>on</i> path — nothing is forced.</div>
+</section>
+
+<section id="rbac">
+  <div class="kicker">Identity</div>
+  <h2>The six roles become RBAC</h2>
+  <p>The README's <b>Restriction Rules</b> — "only Manager approves", "only Production Engineer merges" — stop being
+  prose and become an access policy the graph enforces. Each role advertises only the actions it may invoke; ask for
+  another and you get <span class="pill danger">403</span>.</p>
+
+  <p>This isn't a mock-up — it's the live manifest from the onboarded workspace. Same workspace, two roles:</p>
+  <pre><code><span class="cm"># GET /workspace/manifest?role=manager</span>
+actions: [CreateChangeRequest, AdvanceChangeRequest, CreateTask,
+          AdvanceTask, RecordDecision, ProposeModule, MergeToMain]   <span class="cm"># all 7</span>
+
+<span class="cm"># GET /workspace/manifest?role=developer</span>
+actions: [CreateChangeRequest, AdvanceTask, ProposeModule]           <span class="cm"># RBAC-filtered to 3</span></code></pre>
+
+  <p class="small">The Developer simply can't see <code>RecordDecision</code> (Architect), <code>CreateTask</code>
+  (Manager/Architect), or <code>MergeToMain</code> (Production Engineer). The restriction rules are now structural.</p>
+</section>
+
+<section id="actions">
+  <div class="kicker">Execution</div>
+  <h2>The workflow becomes governed actions</h2>
+  <p>Every markdown move has a CG equivalent — and invoking it runs an ordered pipeline before anything is written:
+  <b>RBAC → lifecycle → methodology gate → audit edge</b>. The result is a queryable, audited trail instead of a diff.</p>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Team command</th><th>Governed action</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td><code>/create-cr</code></td><td><code>CreateChangeRequest</code></td><td>Manager</td></tr>
+      <tr><td><code>/create-task</code></td><td><code>CreateTask</code></td><td>Manager · Architect</td></tr>
+      <tr><td><code>/update-task</code></td><td><code>AdvanceTask</code></td><td>role-gated by lifecycle</td></tr>
+      <tr><td>record an ADR</td><td><code>RecordDecision</code></td><td>Architect</td></tr>
+      <tr><td>propose a module</td><td><code>ProposeModule</code> (reuse-checked)</td><td>Developer · Architect</td></tr>
+      <tr><td><code>/merge-to-master</code></td><td><code>MergeToMain</code></td><td>Production Engineer</td></tr>
+    </tbody>
+  </table></div>
+
+  <figure><div class="fig">
+    <svg viewBox="0 0 720 150" role="img" aria-label="The invoke pipeline">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93a8"/></marker></defs>
+      <style>.b3{rx:10;stroke-width:1.1}.t3{fill:#e7ebf3;font:13px "Segoe UI";font-weight:600;text-anchor:middle}.s3{fill:#aab3c5;font:10.5px "Segoe UI";text-anchor:middle}.l3{stroke:#8a93a8;stroke-width:1.8;fill:none;marker-end:url(#a3)}.st{fill:#f6a2ad;font:11px "Segoe UI";text-anchor:middle;font-weight:700}</style>
+      <rect class="b3" x="12" y="52" width="120" height="52" fill="#161d33" stroke="rgba(91,141,239,.55)"/><text class="t3" x="72" y="76">RBAC</text><text class="s3" x="72" y="93">may this role?</text>
+      <rect class="b3" x="182" y="52" width="120" height="52" fill="#13251f" stroke="rgba(62,207,142,.55)"/><text class="t3" x="242" y="76">Lifecycle</text><text class="s3" x="242" y="93">legal move?</text>
+      <rect class="b3" x="352" y="52" width="120" height="52" fill="#3a2f17" stroke="rgba(240,167,60,.55)"/><text class="t3" x="412" y="76">Methodology</text><text class="s3" x="412" y="93">PASS · FLAG</text>
+      <rect class="b3" x="560" y="52" width="148" height="52" fill="#1a1330" stroke="rgba(169,116,240,.65)"/><text class="t3" x="634" y="76">Audit edge</text><text class="s3" x="634" y="93">on the graph</text>
+      <line class="l3" x1="132" y1="78" x2="180" y2="78"/><line class="l3" x1="302" y1="78" x2="350" y2="78"/><line class="l3" x1="472" y1="78" x2="558" y2="78"/>
+      <line class="l3" x1="72" y1="52" x2="72" y2="28"/><text class="st" x="72" y="20">403</text>
+      <line class="l3" x1="242" y1="52" x2="242" y2="28"/><text class="st" x="242" y="20">409</text>
+    </svg>
+    <figcaption><b>Authorize before you act.</b> RBAC and lifecycle can stop a move before it happens; the gate can flag
+      it; whatever passes lands as an audited edge with <code>action:</code> provenance.</figcaption>
+  </div></figure>
+</section>
+
+<section id="lifecycle">
+  <div class="kicker">Order</div>
+  <h2>Task states become a state machine</h2>
+  <p>The team's task flow — <code>pending → in_progress → review → approved → testing → done</code> — becomes a
+  declarative machine. An illegal jump (skipping <code>approved</code>, or the wrong role approving) is refused with
+  <span class="pill danger">409</span>. The <code>WORKFLOW.md</code> diagram is now executable.</p>
+
+  <figure><div class="fig">
+    <svg viewBox="0 0 720 130" role="img" aria-label="Task lifecycle">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93a8"/></marker></defs>
+      <style>.st4{rx:16;stroke-width:1.2}.tt{fill:#e7ebf3;font:12px "Segoe UI";font-weight:600;text-anchor:middle}.rl{fill:#7b8499;font:9.5px var(--mono);text-anchor:middle}.l4{stroke:#8a93a8;stroke-width:1.7;fill:none;marker-end:url(#a4)}</style>
+      <rect class="st4" x="8"   y="50" width="92" height="34" fill="#1a2130" stroke="#39425a"/><text class="tt" x="54" y="71">pending</text>
+      <rect class="st4" x="128" y="50" width="104" height="34" fill="#173a34" stroke="rgba(25,184,154,.5)"/><text class="tt" x="180" y="71">in_progress</text>
+      <rect class="st4" x="260" y="50" width="84" height="34" fill="#161d33" stroke="rgba(91,141,239,.5)"/><text class="tt" x="302" y="71">review</text>
+      <rect class="st4" x="372" y="50" width="96" height="34" fill="#231a33" stroke="rgba(169,116,240,.5)"/><text class="tt" x="420" y="71">approved</text>
+      <rect class="st4" x="496" y="50" width="84" height="34" fill="#3a2f17" stroke="rgba(240,167,60,.5)"/><text class="tt" x="538" y="71">testing</text>
+      <rect class="st4" x="608" y="50" width="84" height="34" fill="#13251f" stroke="rgba(62,207,142,.5)"/><text class="tt" x="650" y="71">done</text>
+      <line class="l4" x1="100" y1="67" x2="126" y2="67"/>
+      <line class="l4" x1="232" y1="67" x2="258" y2="67"/><text class="rl" x="245" y="45">dev</text>
+      <line class="l4" x1="344" y1="67" x2="370" y2="67"/><text class="rl" x="357" y="45">manager</text>
+      <line class="l4" x1="468" y1="67" x2="494" y2="67"/><text class="rl" x="481" y="45">integrator</text>
+      <line class="l4" x1="580" y1="67" x2="606" y2="67"/><text class="rl" x="593" y="45">prod-eng</text>
+      <text class="rl" x="360" y="112" style="fill:#f6a2ad">skip a state, or the wrong role → 409</text>
+    </svg>
+    <figcaption><b>The restriction rules, enforced.</b> Only the Manager moves a task to <code>approved</code>; only the
+      Production Engineer ships. The machine refuses anything else.</figcaption>
+  </div></figure>
+</section>
+
+<section id="habits">
+  <div class="kicker">The payoff</div>
+  <h2>Query first, record the why</h2>
+  <p>With the graph in place, two habits change how every role works:</p>
+  <div class="grid g2" style="margin:18px 0">
+    <div class="card"><span class="pill a">query before you build</span>
+      <p class="small" style="margin-top:10px">Before adding a module or re-solving a problem, ask:
+      <code>query_auto("is there already a module that does X — and why is it like this?")</code>. The answer is grounded
+      in the backfilled project, not a guess.</p></div>
+    <div class="card"><span class="pill b">record the why</span>
+      <p class="small" style="margin-top:10px">The Architect's ADRs — including the <i>rejected</i> options — become
+      durable, queryable memory. <code>query_auto("explain adr-…")</code> returns the reasoning in the same session it
+      was recorded (read-your-writes).</p></div>
+  </div>
+  <p class="pull">The filter for what to record: if you can't say who decided it and why, it's telemetry, not memory.</p>
+</section>
+
+<section id="onoff">
+  <div class="kicker">Try it</div>
+  <h2>Optional by design</h2>
+  <p>Three commands take the team from markdown-only to running on the graph — and one config flag takes it back.</p>
+  <pre><code><span class="cm"># 1 · stand up a Context Graph server (clones/locates it, starts :9621)</span>
+./scripts/cg_setup.sh
+<span class="cm"># 2 · onboard this team's workspace: install the preset + backfill the repo</span>
+./scripts/cg_onboard.sh
+<span class="cm"># 3 · wire the MCP tools, then flip cg/config.json -> "enabled": true</span>
+cp cg/.mcp.json.example .mcp.json</code></pre>
+  <div class="callout info"><div class="clabel">Read next</div>
+    The setup guide (<a href="../CONTEXT_GRAPH.md">docs/CONTEXT_GRAPH.md</a>), the integration internals
+    (<a href="CG_INTEGRATION.html">CG_INTEGRATION.html</a>), and Context Graph itself —
+    <a href="https://dsivov.github.io/Context_Graph/" target="_blank" rel="noopener">the docs</a> ·
+    <a href="https://github.com/dsivov/Context_Graph" target="_blank" rel="noopener">the repo</a>.</div>
+</section>
+
+</article>
+</main>
+</div>
+
+<footer class="footer">
+  A demonstration of <a href="https://github.com/dsivov/Context_Graph" target="_blank" rel="noopener">Context Graph</a>
+  as an optional management layer for the
+  <a href="https://github.com/dsivov/ai_development_team" target="_blank" rel="noopener">AI Development Team</a>.
+  Manifests, RBAC filtering, and lifecycle behavior shown here are from the real onboarded <code>ai_dev_team</code>
+  workspace. Context Graph is supported by <a href="https://www.sellence.com/" target="_blank" rel="noopener">Sellence</a>.
+</footer>
+
+<a href="#" class="backtotop" id="btt">↑ Top</a>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('nav.toc a')),map={};
+  links.forEach(function(a){var id=a.getAttribute('href').slice(1),el=document.getElementById(id);if(el)map[id]=a;});
+  var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('active');});var a=map[e.target.id];if(a)a.classList.add('active');}});},{rootMargin:'-20% 0px -70% 0px',threshold:0});
+  Object.keys(map).forEach(function(id){obs.observe(document.getElementById(id));});
+  var btt=document.getElementById('btt');window.addEventListener('scroll',function(){btt.classList.toggle('show',window.scrollY>700);});
+})();
+</script>
+</body>
+</html>

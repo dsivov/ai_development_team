@@ -1,0 +1,12 @@
+{
+  "_comment": "AI Development Team preset - RBAC. POST wrapped as {policy:...} to /rbac. Encodes the team's Restriction Rules as data: opt-in and deny-by-default WITHIN this policy. The principal's role comes from its authenticated identity, never a request field. Mirrors README 'Restriction Rules': only Manager approves, only Production Engineer merges to main, etc.",
+  "name": "rbac",
+  "roles": {
+    "manager": ["*"],
+    "architect": ["invoke:RecordDecision", "invoke:CreateTask", "invoke:ProposeModule", "invoke:AdvanceTask", "invoke:CreateChangeRequest"],
+    "developer": ["invoke:AdvanceTask", "invoke:ProposeModule", "invoke:CreateChangeRequest"],
+    "integrator": ["invoke:AdvanceTask"],
+    "devop": ["invoke:AdvanceTask"],
+    "production_engineer": ["invoke:MergeToMain", "invoke:AdvanceTask", "invoke:AdvanceChangeRequest"]
+  }
+}

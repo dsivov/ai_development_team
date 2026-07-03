@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Context Graph integration works — AI Development Team</title>
+<style>
+:root{--bg:#0f1117;--panel:#1b1f2a;--panel2:#222736;--ink:#e7ebf3;--ink-soft:#aab3c5;--ink-faint:#7b8499;--line:#2c3346;--line-soft:#232a3a;--a:#5b8def;--b:#19b89a;--c:#f0a73c;--ctrl:#a974f0;--danger:#ef5b6e;--ok:#3ecf8e;--shadow:0 10px 30px rgba(0,0,0,.35);--radius:14px;--maxw:1140px;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 82% -10%,rgba(25,184,154,.1),transparent 60%),radial-gradient(900px 520px at -10% 8%,rgba(91,141,239,.08),transparent 55%),var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}code,pre,.mono{font-family:var(--mono)}svg{max-width:100%;height:auto}
+.hero{padding:70px 22px 34px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(25,184,154,.07),transparent)}
+.hero-inner{max-width:880px;margin:0 auto}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--ink-faint);font-weight:700}
+.hero h1{font-size:clamp(28px,4.6vw,46px);line-height:1.06;margin:.3em 0 .25em;background:linear-gradient(92deg,#8fd9c9,#7ee3b4 50%,#cfe0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(17px,2.2vw,21px);color:var(--ink-soft)}
+.byline{margin-top:14px;color:var(--ink-faint);font-size:13.5px}.byline a{color:var(--ink-soft)}
+.layout{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:230px 1fr;gap:40px;padding:30px 22px 90px}
+nav.toc{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:14px}
+nav.toc .tl-title{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin:4px 6px 10px}
+nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:toc}nav.toc li{counter-increment:toc}
+nav.toc a{display:flex;gap:8px;padding:6px 8px;border-radius:8px;color:var(--ink-soft);font-size:13.5px;line-height:1.3}
+nav.toc a::before{content:counter(toc,decimal-leading-zero);color:var(--ink-faint);font-family:var(--mono);font-size:11px}
+nav.toc a:hover{background:var(--panel2);text-decoration:none;color:var(--ink)}nav.toc a.active{background:linear-gradient(90deg,rgba(25,184,154,.18),transparent);color:#fff;border-left:2px solid var(--b)}
+main{min-width:0;max-width:760px}article section{margin:0 0 52px;scroll-margin-top:20px}
+h2{font-size:clamp(23px,3.2vw,31px);margin:0 0 6px;line-height:1.15}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--b);font-weight:700;margin-bottom:6px}
+h3{font-size:19px;margin:28px 0 8px}p{margin:.7em 0}.lead-p{font-size:19px;color:var(--ink)}.small{font-size:14px;color:var(--ink-faint)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav.toc{display:none}.g2{grid-template-columns:1fr}main{max-width:none}}
+.callout{border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:var(--panel2);margin:18px 0}
+.callout .clabel{font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.callout.info{border-color:rgba(91,141,239,.5);background:rgba(91,141,239,.08)}.callout.info .clabel{color:#9cc0ff}
+.callout.key{border-color:rgba(25,184,154,.55);background:rgba(25,184,154,.1)}.callout.key .clabel{color:#7fe3cf}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:540px}
+thead th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:12.5px;letter-spacing:.04em;color:var(--ink-soft)}
+td{padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}tbody tr:hover{background:rgba(255,255,255,.02)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line)}
+.pill.a{background:rgba(91,141,239,.14);color:#9cc0ff;border-color:rgba(91,141,239,.4)}
+.pill.b{background:rgba(25,184,154,.14);color:#7fe3cf;border-color:rgba(25,184,154,.4)}
+.pill.c{background:rgba(240,167,60,.14);color:#ffce86;border-color:rgba(240,167,60,.4)}
+.pill.ctrl{background:rgba(169,116,240,.16);color:#cdb1f7;border-color:rgba(169,116,240,.45)}
+.pill.win{background:rgba(62,207,142,.14);color:#7ee3b4;border-color:rgba(62,207,142,.4)}
+figure{margin:22px 0}figure .fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+figcaption{color:var(--ink-faint);font-size:13.5px;margin-top:8px}figcaption b{color:var(--ink-soft)}
+pre{background:#0c0e14;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.55}
+pre code{color:#d6deec}.kw{color:#7aa2f7}.str{color:#9ece6a}.num{color:#ff9e64}.cm{color:#5c6685;font-style:italic}
+.footer{max-width:var(--maxw);margin:0 auto;padding:30px 22px 70px;color:var(--ink-faint);font-size:13.5px;border-top:1px solid var(--line)}.footer a{color:var(--ink-soft)}
+.backtotop{position:fixed;right:18px;bottom:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink-soft);border-radius:999px;padding:9px 14px;font-size:13px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}.backtotop.show{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Context Graph · integration internals</div>
+    <h1>How the integration works</h1>
+    <p class="lede">Everything that maps the AI Development Team onto Context Graph lives under <code>cg/</code> — a config
+      switch, a tailored preset in five layers, and two setup scripts. Here's what each piece does and how it maps the
+      team's concepts onto the graph.</p>
+    <div class="byline">Companion to the <a href="BLOG_CG_IN_PRACTICE.html">demonstration blog post</a> ·
+      part of the <a href="index.html">docs</a></div>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="tl-title">In this guide</div>
+  <ol>
+    <li><a href="#shape">The shape</a></li>
+    <li><a href="#layers">Five layers</a></li>
+    <li><a href="#preset">The tailored preset</a></li>
+    <li><a href="#setup">Setup flow</a></li>
+    <li><a href="#files">File map</a></li>
+  </ol>
+</nav>
+
+<main>
+<article>
+
+<section id="shape">
+  <div class="kicker">Overview</div>
+  <h2>The shape of it</h2>
+  <p class="lead-p">Context Graph is a generic decision-aware platform; the AI-dev-team methodology is expressed entirely
+  as <b>data</b> — a preset installed into one workspace. The core learns no roles or task states; it reflects whatever
+  this preset declares.</p>
+  <p>That's the genericity contract, and it's why the integration is a folder of JSON plus two scripts, not a fork: the
+  same engine that runs this team could run a sales desk or a claims pipeline with a different preset.</p>
+  <div class="callout key"><div class="clabel">◆ One switch</div>
+    <code>cg/config.json</code> holds <code>enabled</code>, the server URL, and the workspace name. Off by default — the
+    team runs on markdown. On, the <code>context-graph</code> agent skill activates and the workflow is mirrored to the
+    graph.</div>
+</section>
+
+<section id="layers">
+  <div class="kicker">The stack</div>
+  <h2>Five layers, one workspace</h2>
+  <p>The preset installs five composable layers. Each maps a piece of the team's existing methodology onto a Context
+  Graph primitive:</p>
+
+  <figure><div class="fig">
+    <svg viewBox="0 0 720 260" role="img" aria-label="The five layers">
+      <style>.ly{rx:10;stroke-width:1.2}.lt{fill:#e7ebf3;font:13.5px "Segoe UI";font-weight:700}.ls{fill:#aab3c5;font:11.5px "Segoe UI"}</style>
+      <rect class="ly" x="30" y="16"  width="660" height="40" fill="#3a2f17" stroke="rgba(240,167,60,.5)"/><text class="lt" x="48" y="41">Ontology</text><text class="ls" x="150" y="41">Role · ChangeRequest · Task · ADR · Module · Commit</text>
+      <rect class="ly" x="30" y="64"  width="660" height="40" fill="#173a34" stroke="rgba(25,184,154,.5)"/><text class="lt" x="48" y="89">Rules</text><text class="ls" x="150" y="89">methodology gate — confirm reuse · require rationale</text>
+      <rect class="ly" x="30" y="112" width="660" height="40" fill="#1a1330" stroke="rgba(169,116,240,.55)"/><text class="lt" x="48" y="137">Actions</text><text class="ls" x="150" y="137">CreateChangeRequest · AdvanceTask · RecordDecision · …</text>
+      <rect class="ly" x="30" y="160" width="660" height="40" fill="#161d33" stroke="rgba(91,141,239,.5)"/><text class="lt" x="48" y="185">RBAC</text><text class="ls" x="150" y="185">the Restriction Rules as data — only Manager approves, …</text>
+      <rect class="ly" x="30" y="208" width="660" height="40" fill="#13251f" stroke="rgba(62,207,142,.5)"/><text class="lt" x="48" y="233">Lifecycle</text><text class="ls" x="150" y="233">task/CR/ADR state machines from WORKFLOW.md — 409 on illegal jumps</text>
+    </svg>
+    <figcaption><b>Each layer is optional and independent.</b> Together they turn "please follow the process" into
+      something the graph checks on every governed move.</figcaption>
+  </div></figure>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th>Layer</th><th>Team concept it encodes</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill c">Ontology</span></td><td>The vocabulary: roles, change requests, tasks, ADRs, modules, commits.</td></tr>
+      <tr><td><span class="pill b">Rules</span></td><td>The soft nudges: confirm reuse before a new module, require rationale on an ADR.</td></tr>
+      <tr><td><span class="pill ctrl">Actions</span></td><td>The workflow moves: <code>/create-cr</code>, <code>/create-task</code>, approve, merge — as governed, audited operations.</td></tr>
+      <tr><td><span class="pill a">RBAC</span></td><td>The Restriction Rules: only Manager approves, only Production Engineer merges to main.</td></tr>
+      <tr><td><span class="pill win">Lifecycle</span></td><td>The task/CR states from <code>WORKFLOW.md</code>, enforced (illegal jump → 409).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="preset">
+  <div class="kicker">The data</div>
+  <h2>The tailored preset</h2>
+  <p>Unlike the generic <code>agentic-dev</code> preset shipped with Context Graph, this one is tuned to <i>this</i>
+  team: the six exact role names, the full task state set, and the CR flow. A few excerpts:</p>
+
+  <p class="small">RBAC — the Restriction Rules, verbatim, as grants:</p>
+  <pre><code>{
+  <span class="str">"manager"</span>: [<span class="str">"*"</span>],
+  <span class="str">"architect"</span>: [<span class="str">"invoke:RecordDecision"</span>, <span class="str">"invoke:CreateTask"</span>, …],
+  <span class="str">"developer"</span>: [<span class="str">"invoke:AdvanceTask"</span>, <span class="str">"invoke:ProposeModule"</span>, …],
+  <span class="str">"production_engineer"</span>: [<span class="str">"invoke:MergeToMain"</span>, …]
+}</code></pre>
+
+  <p class="small">Lifecycle — the task machine with role gates on each transition:</p>
+  <pre><code><span class="str">"Task"</span>: {
+  <span class="str">"states"</span>: [<span class="str">"pending"</span>,<span class="str">"in_progress"</span>,<span class="str">"review"</span>,<span class="str">"approved"</span>,<span class="str">"testing"</span>,<span class="str">"done"</span>,<span class="str">"blocked"</span>],
+  <span class="str">"transitions"</span>: [
+    {<span class="str">"from"</span>:<span class="str">"review"</span>, <span class="str">"to"</span>:<span class="str">"approved"</span>, <span class="str">"roles"</span>:[<span class="str">"manager"</span>]},        <span class="cm"># only Manager</span>
+    {<span class="str">"from"</span>:<span class="str">"testing"</span>,<span class="str">"to"</span>:<span class="str">"done"</span>, <span class="str">"roles"</span>:[<span class="str">"integrator"</span>,<span class="str">"production_engineer"</span>]}
+  ]
+}</code></pre>
+
+  <p>The remaining files — <code>ontology.json</code>, <code>rules.json</code>, <code>actions.json</code>,
+  <code>seed.json</code> — declare the object types, the gate, the seven governed actions, and the six role nodes. All
+  of it is plain data you can read and edit.</p>
+</section>
+
+<section id="setup">
+  <div class="kicker">Bring-up</div>
+  <h2>The setup flow</h2>
+  <figure><div class="fig">
+    <svg viewBox="0 0 720 120" role="img" aria-label="Setup flow">
+      <defs><marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93a8"/></marker></defs>
+      <style>.sb{rx:10;stroke-width:1.1}.stt{fill:#e7ebf3;font:12.5px "Segoe UI";font-weight:600;text-anchor:middle}.sss{fill:#aab3c5;font:10.5px var(--mono);text-anchor:middle}.sl{stroke:#8a93a8;stroke-width:1.8;fill:none;marker-end:url(#s1)}</style>
+      <rect class="sb" x="14" y="40" width="150" height="52" fill="#173a34" stroke="rgba(25,184,154,.5)"/><text class="stt" x="89" y="62">cg_setup.sh</text><text class="sss" x="89" y="80">server on :9621</text>
+      <rect class="sb" x="214" y="40" width="150" height="52" fill="#1a1330" stroke="rgba(169,116,240,.55)"/><text class="stt" x="289" y="62">cg_onboard.sh</text><text class="sss" x="289" y="80">preset + backfill</text>
+      <rect class="sb" x="414" y="40" width="150" height="52" fill="#161d33" stroke="rgba(91,141,239,.5)"/><text class="stt" x="489" y="62">.mcp.json</text><text class="sss" x="489" y="80">wire the tools</text>
+      <rect class="sb" x="600" y="40" width="106" height="52" fill="#13251f" stroke="rgba(62,207,142,.5)"/><text class="stt" x="653" y="62">enabled</text><text class="sss" x="653" y="80">= true</text>
+      <line class="sl" x1="164" y1="66" x2="212" y2="66"/><line class="sl" x1="364" y1="66" x2="412" y2="66"/><line class="sl" x1="564" y1="66" x2="598" y2="66"/>
+    </svg>
+    <figcaption><b>Two scripts, one copy, one flag.</b> <code>cg_onboard.sh</code> backfills the repo (modules, author,
+      commits, docs, code) so <code>query_auto</code> knows the project from the first session.</figcaption>
+  </div></figure>
+  <p class="small">The scripts are thin wrappers over Context Graph's own <code>presets/install.py</code> and
+  <code>presets/backfill_git.py</code> — the integration adds data and glue, not a parallel implementation.</p>
+</section>
+
+<section id="files">
+  <div class="kicker">Reference</div>
+  <h2>File map</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Path</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><code>cg/config.json</code></td><td>The on/off switch + server URL + workspace name</td></tr>
+      <tr><td><code>cg/preset/*.json</code></td><td>Ontology, rules, actions, RBAC, lifecycle, seed</td></tr>
+      <tr><td><code>cg/.mcp.json.example</code></td><td>MCP wiring to copy to the repo root</td></tr>
+      <tr><td><code>scripts/cg_setup.sh</code></td><td>Start (or clone + start) the Context Graph server</td></tr>
+      <tr><td><code>scripts/cg_onboard.sh</code></td><td>Install the preset + backfill the repo</td></tr>
+      <tr><td><code>.claude/skills/context-graph/</code></td><td>The agent skill — the three habits + command→action map</td></tr>
+      <tr><td><code>docs/CONTEXT_GRAPH.md</code></td><td>The from-scratch setup &amp; usage guide</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout info"><div class="clabel">See also</div>
+    The narrative walkthrough: <a href="BLOG_CG_IN_PRACTICE.html">From Markdown Queues to a Decision Graph</a>. Context
+    Graph itself: <a href="https://dsivov.github.io/Context_Graph/" target="_blank" rel="noopener">docs</a> ·
+    <a href="https://github.com/dsivov/Context_Graph" target="_blank" rel="noopener">repo</a>.</div>
+</section>
+
+</article>
+</main>
+</div>
+
+<footer class="footer">
+  Integration internals for running the
+  <a href="https://github.com/dsivov/ai_development_team" target="_blank" rel="noopener">AI Development Team</a> on
+  <a href="https://github.com/dsivov/Context_Graph" target="_blank" rel="noopener">Context Graph</a>. Supported by
+  <a href="https://www.sellence.com/" target="_blank" rel="noopener">Sellence</a>.
+</footer>
+<a href="#" class="backtotop" id="btt">↑ Top</a>
+<script>
+(function(){var links=[].slice.call(document.querySelectorAll('nav.toc a')),map={};links.forEach(function(a){var id=a.getAttribute('href').slice(1),el=document.getElementById(id);if(el)map[id]=a;});var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('active');});var a=map[e.target.id];if(a)a.classList.add('active');}});},{rootMargin:'-20% 0px -70% 0px',threshold:0});Object.keys(map).forEach(function(id){obs.observe(document.getElementById(id));});var btt=document.getElementById('btt');window.addEventListener('scroll',function(){btt.classList.toggle('show',window.scrollY>700);});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "_comment": "Copy this to the repo root as .mcp.json (or merge into an existing one) to give every team session the Context Graph MCP tools, scoped to the ai_dev_team workspace. Only needed when CG is enabled (cg/config.json). The server must be running (scripts/cg_setup.sh).",
+  "mcpServers": {
+    "context-graph": {
+      "type": "http",
+      "url": "http://localhost:9621/mcp",
+      "headers": {
+        "LIGHTRAG-WORKSPACE": "ai_dev_team"
+      }
+    }
+  }
+}

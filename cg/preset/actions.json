@@ -1,0 +1,85 @@
+{
+  "_comment": "AI Development Team preset - actions. POST wrapped as {catalog:...} to /actions. Each governed action mirrors one of the team's workflow moves (create-cr, create-task, submit-for-review, approve-task, merge-to-master, record an ADR). Invoking one is validated, authorized by RBAC, run through the methodology gate, checked against the lifecycle state machine, and written to the graph as an audit edge. Handlers are record-only.",
+  "name": "ai_dev_team",
+  "actions": [
+    {
+      "name": "CreateChangeRequest",
+      "object_type": "ChangeRequest",
+      "relation_type": "creates a change request",
+      "effect": "cr-created",
+      "params": [
+        {"name": "title", "kind": "string", "required": true},
+        {"name": "description", "kind": "text"},
+        {"name": "priority", "kind": "string"}
+      ],
+      "handler": {"kind": "none"}
+    },
+    {
+      "name": "AdvanceChangeRequest",
+      "object_type": "ChangeRequest",
+      "relation_type": "advances change request state",
+      "effect": "cr-transition",
+      "params": [
+        {"name": "to", "kind": "enum", "required": true, "enum_values": ["open", "in_progress", "closed"]}
+      ],
+      "transition": {"to_param": "to"},
+      "handler": {"kind": "none"}
+    },
+    {
+      "name": "CreateTask",
+      "object_type": "Task",
+      "relation_type": "creates a task",
+      "effect": "task-created",
+      "params": [
+        {"name": "title", "kind": "string", "required": true},
+        {"name": "description", "kind": "text"},
+        {"name": "assignee", "kind": "string"}
+      ],
+      "handler": {"kind": "none"}
+    },
+    {
+      "name": "AdvanceTask",
+      "object_type": "Task",
+      "relation_type": "advances task state",
+      "effect": "task-transition",
+      "params": [
+        {"name": "to", "kind": "enum", "required": true, "enum_values": ["pending", "in_progress", "review", "approved", "testing", "done", "blocked"]}
+      ],
+      "transition": {"to_param": "to"},
+      "handler": {"kind": "none"}
+    },
+    {
+      "name": "RecordDecision",
+      "object_type": "ArchitectureDecisionRecord",
+      "relation_type": "architecture decision recorded",
+      "effect": "architecture-decision",
+      "params": [
+        {"name": "decision", "kind": "text", "required": true},
+        {"name": "rationale", "kind": "text"}
+      ],
+      "handler": {"kind": "none"}
+    },
+    {
+      "name": "ProposeModule",
+      "object_type": "Module",
+      "relation_type": "proposes a new module",
+      "effect": "module-proposal",
+      "params": [
+        {"name": "name", "kind": "string", "required": true},
+        {"name": "path", "kind": "string"}
+      ],
+      "handler": {"kind": "none"}
+    },
+    {
+      "name": "MergeToMain",
+      "object_type": "Task",
+      "relation_type": "ships to the main branch",
+      "effect": "release",
+      "params": [
+        {"name": "branch", "kind": "string"},
+        {"name": "version", "kind": "string"}
+      ],
+      "handler": {"kind": "none"}
+    }
+  ]
+}

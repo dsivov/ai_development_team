@@ -1,0 +1,194 @@
+{
+  "_comment": "AI Development Team preset - ontology. POST wrapped as {ontology:...} to /ontology. Object types mirror THIS team's real concepts (roles, change requests, tasks, ADRs, modules, commits) so query-before-build and the governed actions speak the team's own vocabulary. Relations are open-world: a keyword the ontology hasn't seen is a warning, not an error.",
+  "name": "ai_dev_team",
+  "version": 1,
+  "object_types": [
+    {
+      "name": "Role",
+      "description": "A team role / principal: manager, architect, developer, integrator, devop, production_engineer. Preset data, not core.",
+      "properties": [
+        {
+          "name": "description",
+          "kind": "text"
+        },
+        {
+          "name": "active",
+          "kind": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "ChangeRequest",
+      "description": "A unit of requested change (CR-NNN). Opened by the Manager, designed by the Architect, delivered through Tasks.",
+      "properties": [
+        {
+          "name": "title",
+          "kind": "string",
+          "required": true
+        },
+        {
+          "name": "status",
+          "kind": "string"
+        },
+        {
+          "name": "priority",
+          "kind": "string"
+        },
+        {
+          "name": "scope",
+          "kind": "string"
+        },
+        {
+          "name": "project",
+          "kind": "string"
+        }
+      ]
+    },
+    {
+      "name": "Task",
+      "description": "A technical task (TASK-NNN) that delivers part of a Change Request. Moves through the team's state machine.",
+      "properties": [
+        {
+          "name": "title",
+          "kind": "string",
+          "required": true
+        },
+        {
+          "name": "status",
+          "kind": "string"
+        },
+        {
+          "name": "priority",
+          "kind": "string"
+        },
+        {
+          "name": "assignee",
+          "kind": "string"
+        }
+      ]
+    },
+    {
+      "name": "ArchitectureDecisionRecord",
+      "description": "An architecture/design decision (ADR) — the WHY behind a choice, including rejected options. Owned by the Architect.",
+      "properties": [
+        {
+          "name": "title",
+          "kind": "string",
+          "required": true
+        },
+        {
+          "name": "rationale",
+          "kind": "text"
+        },
+        {
+          "name": "status",
+          "kind": "string"
+        }
+      ]
+    },
+    {
+      "name": "Module",
+      "description": "A source module / component of a project (a directory or package under projects/*/src).",
+      "properties": [
+        {
+          "name": "path",
+          "kind": "string"
+        },
+        {
+          "name": "maturity",
+          "kind": "string"
+        }
+      ]
+    },
+    {
+      "name": "Commit",
+      "description": "A git commit recorded against the project, linked to the modules it touched.",
+      "properties": [
+        {
+          "name": "subject",
+          "kind": "text"
+        }
+      ]
+    }
+  ],
+  "link_types": [
+    {
+      "name": "assigned_to",
+      "source_types": [
+        "Task"
+      ],
+      "target_types": [
+        "Role"
+      ],
+      "cardinality": "N:1",
+      "description": "A task is assigned to a role."
+    },
+    {
+      "name": "implements",
+      "source_types": [
+        "Task"
+      ],
+      "target_types": [
+        "ChangeRequest"
+      ],
+      "cardinality": "N:1",
+      "description": "A task implements part of a change request."
+    },
+    {
+      "name": "justified_by",
+      "source_types": [
+        "ChangeRequest",
+        "Task"
+      ],
+      "target_types": [
+        "ArchitectureDecisionRecord"
+      ],
+      "cardinality": "N:1",
+      "description": "A change request / task is justified by an architecture decision."
+    },
+    {
+      "name": "owns",
+      "source_types": [
+        "Role"
+      ],
+      "target_types": [
+        "Module"
+      ],
+      "cardinality": "1:N",
+      "description": "A role owns / maintains a module."
+    },
+    {
+      "name": "depends_on",
+      "source_types": [
+        "Module"
+      ],
+      "target_types": [
+        "Module"
+      ],
+      "cardinality": "N:M",
+      "description": "A module depends on another module."
+    },
+    {
+      "name": "touches",
+      "source_types": [
+        "Commit"
+      ],
+      "target_types": [
+        "Module"
+      ],
+      "cardinality": "N:M",
+      "description": "A commit touches one or more modules."
+    },
+    {
+      "name": "decided",
+      "source_types": [
+        "Role"
+      ],
+      "target_types": [
+        "ArchitectureDecisionRecord"
+      ],
+      "cardinality": "1:N",
+      "description": "A role recorded a decision."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "_comment": "AI Development Team preset - seed. Entities first, then relations (relations need both endpoints to exist). Seeds the six team roles as Role nodes so RBAC and assignments have real identities to reference. Modules/tasks/CRs are backfilled from the repo (scripts/cg_onboard.sh) or created live through the governed actions.",
+  "name": "ai_dev_team",
+  "entities": [
+    {"entity_name": "manager", "entity_data": {"entity_type": "Role", "description": "Project management, task creation, priorities, approvals", "active": "true"}},
+    {"entity_name": "architect", "entity_data": {"entity_type": "Role", "description": "System design, architecture decisions, code review", "active": "true"}},
+    {"entity_name": "developer", "entity_data": {"entity_type": "Role", "description": "Feature implementation, bug fixes, coding tasks", "active": "true"}},
+    {"entity_name": "integrator", "entity_data": {"entity_type": "Role", "description": "Git operations, testing, dependency management", "active": "true"}},
+    {"entity_name": "devop", "entity_data": {"entity_type": "Role", "description": "Infrastructure, deployment, CI/CD, environment issues", "active": "true"}},
+    {"entity_name": "production_engineer", "entity_data": {"entity_type": "Role", "description": "Main branch merges, release validation, risk analysis", "active": "true"}}
+  ],
+  "relations": []
+}

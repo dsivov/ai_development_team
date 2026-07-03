@@ -1,0 +1,39 @@
+{
+  "_comment": "AI Development Team preset - lifecycle. POST wrapped as {lifecycle:...} to /lifecycle. Declarative state machines that encode the team's WORKFLOW.md as enforceable transitions: an AdvanceTask/AdvanceChangeRequest is checked against these before it writes, and an illegal jump is refused with 409. Role gates mirror the Restriction Rules (only Manager approves, only Production Engineer ships).",
+  "name": "lifecycle",
+  "machines": {
+    "Task": {
+      "states": ["pending", "in_progress", "review", "approved", "testing", "done", "blocked"],
+      "initial": "pending",
+      "transitions": [
+        {"from": "pending", "to": "in_progress", "roles": ["developer", "architect", "integrator", "devop"]},
+        {"from": "in_progress", "to": "review", "roles": ["developer", "architect"]},
+        {"from": "review", "to": "approved", "roles": ["manager"]},
+        {"from": "approved", "to": "testing", "roles": ["integrator"]},
+        {"from": "testing", "to": "done", "roles": ["integrator", "production_engineer"]},
+        {"from": "in_progress", "to": "blocked"},
+        {"from": "review", "to": "blocked"},
+        {"from": "blocked", "to": "in_progress"},
+        {"from": "testing", "to": "in_progress"}
+      ]
+    },
+    "ChangeRequest": {
+      "states": ["open", "in_progress", "closed"],
+      "initial": "open",
+      "transitions": [
+        {"from": "open", "to": "in_progress", "roles": ["manager", "architect"]},
+        {"from": "in_progress", "to": "closed", "roles": ["manager", "production_engineer"]},
+        {"from": "open", "to": "closed", "roles": ["manager"]}
+      ]
+    },
+    "ArchitectureDecisionRecord": {
+      "states": ["proposed", "accepted", "superseded", "rejected"],
+      "initial": "proposed",
+      "transitions": [
+        {"from": "proposed", "to": "accepted", "roles": ["architect", "manager"]},
+        {"from": "proposed", "to": "rejected", "roles": ["architect", "manager"]},
+        {"from": "accepted", "to": "superseded", "roles": ["architect", "manager"]}
+      ]
+    }
+  }
+}

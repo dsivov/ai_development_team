@@ -81,6 +81,27 @@ Skills provide domain expertise that Claude applies while working. Unlike comman
 - [Team Workflow](docs/WORKFLOW.md)
 - [Conventions](docs/CONVENTIONS.md)
 - [Queue Format](docs/QUEUE_FORMAT.md)
+- [Context Graph integration](docs/CONTEXT_GRAPH.md) — optional decision-aware layer
+- Illustrated docs site: [`docs/site/index.html`](docs/site/index.html)
+
+## Context Graph (optional)
+
+The team can optionally run on **[Context Graph](https://github.com/dsivov/Context_Graph)** — a
+decision-aware knowledge graph that becomes the team's shared memory and management system:
+the six roles become RBAC, the workflow becomes governed + audited actions, task/CR states
+become enforced state machines, and every decision's *why* is queryable.
+
+It's **opt-in and config-gated** — with `cg/config.json` → `"enabled": false` (the default),
+nothing changes and the team runs on markdown as usual. To turn it on:
+
+```bash
+./scripts/cg_setup.sh      # start (or clone + start) a Context Graph server
+./scripts/cg_onboard.sh    # install the preset + backfill the repo's history
+cp cg/.mcp.json.example .mcp.json   # wire MCP, then set cg/config.json enabled:true
+```
+
+See [`docs/CONTEXT_GRAPH.md`](docs/CONTEXT_GRAPH.md), the [`cg/`](cg/README.md) kit, and the
+illustrated walkthrough in [`docs/site/`](docs/site/index.html).
 
 ## Restriction Rules
 

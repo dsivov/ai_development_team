@@ -1,0 +1,21 @@
+{
+  "_comment": "AI Development Team preset - methodology gate. POST to /rules. Advisory by default (FLAG/NOTIFY): hard structural invariants live in the lifecycle layer and access control in RBAC — these rules are the soft nudges the team's process depends on (confirm reuse before a new module, require rationale on an ADR, confirm low-confidence captures). Concepts are verb-focused so they don't collide under static embeddings.",
+  "enabled": true,
+  "concepts": {
+    "MODULE_CREATION": [
+      "propose a new module",
+      "create a new component",
+      "add a new package",
+      "build a new service",
+      "introduce a new subsystem"
+    ],
+    "ARCHITECTURE": [
+      "architecture decision",
+      "design decision",
+      "system design",
+      "technology choice",
+      "adopt a framework"
+    ]
+  },
+  "dsl": "rule \"new module - confirm reuse\" priority 20\nwhen\n    sim(relation_type, \"MODULE_CREATION\") > 0.4\nthen\n    flag(\"New module proposed - query CG first to confirm no existing module already covers it (check owns / depends_on), then proceed.\")\nend\n\nrule \"architecture decision needs rationale\" priority 15\nwhen\n    sim(relation_type, \"ARCHITECTURE\") > 0.4\n    and evidence_count < 1\nthen\n    notify(\"Architecture decision recorded without supporting evidence - add the rationale (the WHY, and any rejected option).\")\nend\n\nrule \"low-confidence capture needs confirmation\" priority 10\nwhen\n    confidence < 0.5\nthen\n    flag(\"Low-confidence auto-captured decision - a role should confirm it.\")\nend"
+}

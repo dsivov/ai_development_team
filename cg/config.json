@@ -1,0 +1,8 @@
+{
+  "_comment": "Optional Context Graph integration for the AI Development Team. CG is an OPT-IN enhancement layer — the file-based queue/TASKS/CHANGEREQUESTS system remains the default and works with `enabled: false`. Set `enabled: true` (and run scripts/cg_setup.sh + scripts/cg_onboard.sh) to run the team on a decision-aware graph. See docs/CONTEXT_GRAPH.md.",
+  "enabled": false,
+  "server_url": "http://localhost:9621",
+  "workspace": "ai_dev_team",
+  "context_graph_repo": "../Context_Graph",
+  "preset_dir": "cg/preset"
+}
